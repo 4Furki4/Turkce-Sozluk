@@ -201,7 +201,7 @@
    All content is visible without animation support or JavaScript. */
 [data-home-page] .home-composition {
   position: relative;
-  isolation: isolate;
+  z-index: 20;
 }
 
 .home-headline {
