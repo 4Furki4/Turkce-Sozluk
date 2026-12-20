@@ -4,12 +4,12 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useProgressRouter as useRouter } from "@/src/hooks/use-progress-router";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { authClient } from "@/src/lib/auth-client";
 import { getSafeAuthReturnUrl } from "@/src/lib/play-url";
 import { toast } from "sonner";
 
-export default function VerifyOtpPage() {
+function VerifyOtpPageContent() {
     const [email, setEmail] = useState<string | null>(null);
     const [otp, setOtp] = useState("");
     const router = useRouter();
@@ -115,5 +115,13 @@ export default function VerifyOtpPage() {
                 </Button>
             </div>
         </div>
+    );
+}
+
+export default function VerifyOtpPage() {
+    return (
+        <Suspense fallback={null}>
+            <VerifyOtpPageContent />
+        </Suspense>
     );
 }

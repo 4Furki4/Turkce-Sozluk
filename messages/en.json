@@ -681,7 +681,26 @@
     "WordSections": "Word details",
     "Save": "Save word",
     "Unsave": "Unsave word",
-    "saveFailed": "Could not update your saved words. Please try again."
+    "saveFailed": "Could not update your saved words. Please try again.",
+    "SpellingWarningTitle": "Spelling Note",
+    "SpellingWarningBody": "This word is frequently misspelled as {wrong}. The standard Turkish spelling is {correct}.",
+    "GalatiMeshurNoteTitle": "Common Usage Note (Galat-ı Meşhur)",
+    "GalatiMeshurCorrectUsage": "Standard usage: {correctUsage}",
+    "GalatiMeshurReadMore": "Read full usage note",
+    "InflectionsTitle": "Morphology & Inflections",
+    "InflectionsSyllables": "{count} syllables",
+    "InflectionsOpenBuilder": "Explore in Word Builder",
+    "InflectionPlural": "Plural",
+    "InflectionAccusative": "Accusative",
+    "InflectionDative": "Dative",
+    "InflectionLocative": "Locative",
+    "InflectionAblative": "Ablative",
+    "InflectionGenitive": "Genitive",
+    "InflectionPresent": "Present continuous",
+    "InflectionPast": "Simple past",
+    "InflectionFuture": "Future",
+    "InflectionAorist": "Aorist",
+    "InflectionNegation": "Negative"
   },
   "Actions": {
     "SuggestNewWord": "Suggest New Word",
@@ -1723,7 +1742,12 @@
     "letterPopularDescription": "More frequently visited entries for this letter.",
     "letterAllTitle": "{letter} index",
     "letterAllDescription": "{count} word links are rendered on the server.",
-    "noWordsForLetter": "No words were found for this letter."
+    "noWordsForLetter": "No words were found for this letter.",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {page} of {totalPages}",
+    "paginationLabel": "Letter directory pages",
+    "letterPageMetaTitle": "Words starting with {letter} (Page {page})"
   },
   "SavedWords": {
     "Library": {

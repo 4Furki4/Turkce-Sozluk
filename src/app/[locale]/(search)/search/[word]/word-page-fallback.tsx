@@ -113,6 +113,7 @@ export default function WordPageFallback({
                             </Link>
                             <Link
                                 href={{ pathname: "/contribute-word", query: { mode: "detailed", word: wordName } }}
+                                rel="nofollow"
                                 className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
                             >
                                 {isEnglish ? "Add detailed entry" : "Ayrıntılı madde ekle"}

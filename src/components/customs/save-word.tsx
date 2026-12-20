@@ -15,9 +15,12 @@ export default function SaveWord({
 }: {
     word_data: any, isSavedWord?: boolean, className?: string, iconClassName?: string
 }) {
+    const shouldQuery = isSavedWord === undefined;
     const savedWordsQuery = api.user.getWordSaveStatus.useQuery(word_data.word_id, {
-        initialData: isSavedWord
-    })
+        enabled: shouldQuery,
+        refetchOnWindowFocus: false,
+    });
+    const isSaved = shouldQuery ? Boolean(savedWordsQuery.data) : Boolean(isSavedWord);
     const t = useTranslations("WordCard");
     const utils = api.useUtils()
     const saveWordMutation = api.user.saveWord.useMutation({
@@ -48,8 +51,8 @@ export default function SaveWord({
     return (
         <Button
             className={cn("cursor-pointer h-11 min-w-11 bg-transparent", className)}
-            aria-label={t(savedWordsQuery.data ? "Unsave" : "Save")}
-            aria-pressed={Boolean(savedWordsQuery.data)}
+            aria-label={t(isSaved ? "Unsave" : "Save")}
+            aria-pressed={isSaved}
             onPress={() => {
                 saveWordMutation.mutate({ wordId: word_data.word_id });
             }}
@@ -62,7 +65,7 @@ export default function SaveWord({
                 aria-hidden
                 className={cn(
                     "h-5 w-5 sm:h-6 sm:w-6 transition-colors",
-                    savedWordsQuery.data ? "fill-primary text-primary" : "fill-transparent",
+                    isSaved ? "fill-primary text-primary" : "fill-transparent",
                     iconClassName,
                 )}
             />

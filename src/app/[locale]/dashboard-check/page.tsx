@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
@@ -132,7 +132,11 @@ export default function Check() {
           <Button className="mb-4" variant="flat" aria-pressed={showOverview} onPress={() => setShowOverview(!showOverview)}>
             {t("previewToggle")}
           </Button>
-          {showOverview ? <DashboardOverview /> : <UserList users={users.slice(0, 10)} userCount={users.length} />}
+          {showOverview ? <DashboardOverview /> : (
+            <Suspense fallback={null}>
+              <UserList users={users.slice(0, 10)} userCount={users.length} />
+            </Suspense>
+          )}
         </Dashboard>
       </QueryClientProvider>
     </api.Provider>

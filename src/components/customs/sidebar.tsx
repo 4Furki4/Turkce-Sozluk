@@ -16,7 +16,7 @@ import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { Avatar } from '@heroui/react';
 import { Button } from '@heroui/react';
-import { useLocaleSwitchHref } from '@/src/hooks/useLocaleSwitchHref';
+import { LocaleSwitchLink } from './locale-switch-link';
 import { useQueryClient } from '@tanstack/react-query';
 
 type SidebarProps = {
@@ -100,7 +100,6 @@ export default function Sidebar(
     const pathname = usePathname();
     const router = useRouter();
     const queryClient = useQueryClient();
-    const languageSwitchHref = useLocaleSwitchHref();
     const handleSignOut = async () => {
         await authClient.signOut();
         await queryClient.cancelQueries();
@@ -243,17 +242,14 @@ export default function Sidebar(
                                 })}
                             </div>
 
-                            <NextIntlLink
+                            <LocaleSwitchLink
                                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-default-200 bg-default-100/70 px-3 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:bg-primary/10 hover:text-foreground dark:bg-default-50/70"
-                                // @ts-ignore
-                                href={languageSwitchHref}
-                                locale={locale === "en" ? "tr" : "en"}
-                                data-skip-navigation-progress
+                                targetLocale={locale === "en" ? "tr" : "en"}
                                 onClick={closeSidebar}
                             >
                                 <Languages className="h-5 w-5 text-primary" />
                                 <span className="min-w-0 truncate">{locale === "en" ? "Türkçe'ye Geç" : "Switch to English"}</span>
-                            </NextIntlLink>
+                            </LocaleSwitchLink>
                         </section>
                     </nav>
                 </SheetContent>

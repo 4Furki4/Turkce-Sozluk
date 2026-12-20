@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSnapshot } from "valtio";
 
 import { cn } from "@/lib/utils";
@@ -164,7 +164,9 @@ export function SearchWordCardVariantGroup({
 
   return (
     <div className="search-word-results grid gap-5" aria-busy={phase === "loading"}>
-      <SourceReturn entries={resultKey ?? ""} />
+      <Suspense fallback={null}>
+        <SourceReturn entries={resultKey ?? ""} />
+      </Suspense>
       <WordCardVariantToggle
         variant={searchWordCardVariant}
         onVariantChange={setSearchWordCardVariant}
@@ -710,12 +712,14 @@ function CompactPronunciationPopover({
   const router = useRouter();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const { offlineLinks } = useContext(WordCardNavigationContext);
+  const shouldFetchPronunciations = !offlineLinks && isPopoverOpen && (Boolean(session) || word_data.pronunciations === undefined);
   const { data: pronunciations, isLoading } = api.word.getPronunciationsForWord.useQuery({
     wordId: word_data.word_id,
   }, {
-    enabled: !offlineLinks,
+    enabled: shouldFetchPronunciations,
+    refetchOnWindowFocus: false,
   });
-  const pronunciationItems = (offlineLinks ? undefined : pronunciations) ?? word_data.pronunciations ?? [];
+  const pronunciationItems = (shouldFetchPronunciations ? pronunciations : undefined) ?? word_data.pronunciations ?? [];
   const pronunciationCount = pronunciationItems.length;
   const hasPronunciations = pronunciationCount > 0;
 

@@ -77,6 +77,7 @@ export default function WordNotFoundCard({ session, searchedWord }: WordNotFound
                 pathname: "/contribute-word",
                 query: { mode: "detailed", word: wordName },
               }}
+              rel="nofollow"
             >
               <Button
                 color="secondary"

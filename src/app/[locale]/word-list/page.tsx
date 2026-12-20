@@ -57,29 +57,6 @@ const readWordListCount = async (filters: WordListFilters) => {
 // Share the count between metadata and the list even when the read is rate-limited.
 const readUnfilteredWordListCount = cache(() => readWordListCount(getWordListFilters({})));
 
-const getCanonicalPage = async (params: SearchParams) => {
-    const pageParam = toStringParam(params.page);
-    const page = Number(pageParam);
-    const pageSize = toStringParam(params.per_page);
-
-    if (
-        !/^\d+$/.test(pageParam) ||
-        !Number.isSafeInteger(page) ||
-        page < 2 ||
-        (pageSize && Number(pageSize) !== DEFAULT_PAGE_SIZE) ||
-        toStringParam(params.sort, DEFAULT_SORT) !== DEFAULT_SORT ||
-        toStringParam(params.order, DEFAULT_ORDER) !== DEFAULT_ORDER ||
-        hasWordListFilters(params)
-    ) {
-        return;
-    }
-
-    const { data: count } = await readUnfilteredWordListCount();
-    if (count !== undefined && page <= Math.ceil(count / DEFAULT_PAGE_SIZE)) {
-        return page;
-    }
-};
-
 const getWordListHref = (locale: string, nextParams: Record<string, string | number | undefined>) => {
     const params = new URLSearchParams();
 
@@ -95,14 +72,28 @@ const getWordListHref = (locale: string, nextParams: Record<string, string | num
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "WordList" });
+    const resolvedSearchParams = await searchParams;
     const canonicalUrl = getStaticRouteCanonicalUrl("/word-list", locale === "en" ? "en" : "tr");
-    const canonicalPage = locale === "tr" ? await getCanonicalPage(await searchParams) : undefined;
+    const pageParam = toStringParam(resolvedSearchParams.page);
+    const pageNumber = Number(pageParam);
+    const isPaginated = Boolean(pageParam) && (!Number.isFinite(pageNumber) || pageNumber !== 1);
+    const hasNonDefaultQuery =
+        isPaginated ||
+        hasWordListFilters(resolvedSearchParams) ||
+        (toStringParam(resolvedSearchParams.per_page) !== "" && Number(toStringParam(resolvedSearchParams.per_page)) !== DEFAULT_PAGE_SIZE) ||
+        toStringParam(resolvedSearchParams.sort, DEFAULT_SORT) !== DEFAULT_SORT ||
+        toStringParam(resolvedSearchParams.order, DEFAULT_ORDER) !== DEFAULT_ORDER;
+    const isIndexable = locale === "tr" && !hasNonDefaultQuery;
 
     return {
         title: t("title"),
         description: t("description"),
         alternates: {
-            canonical: canonicalPage === undefined ? canonicalUrl : `${canonicalUrl}?page=${canonicalPage}`,
+            canonical: canonicalUrl,
+        },
+        robots: {
+            index: isIndexable,
+            follow: true,
         },
         openGraph: {
             title: t("title"),

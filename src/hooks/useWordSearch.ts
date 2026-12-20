@@ -41,6 +41,9 @@ type UseWordSearchOptions = {
     offlineOnly?: boolean;
 };
 
+const SEARCH_CRAWLER_UA =
+    /googlebot|bingbot|yandex|duckduckbot|slurp|baiduspider|applebot|petalbot|facebookexternalhit|twitterbot|linkedinbot/i;
+
 const isNetworkFailure = (error: unknown): boolean => {
     const message = error instanceof Error ? error.message : String(error);
     return /fetch|network|load failed|econnrefused|eaddrnotavail|failed to fetch/i.test(message);
@@ -137,7 +140,7 @@ export function useWordSearch(
         queryKey: ["word-online", wordName],
         queryFn: async () => {
             if (!wordName) return null;
-            if (typeof navigator !== "undefined" && !navigator.onLine) {
+            if (typeof navigator !== "undefined" && (!navigator.onLine || SEARCH_CRAWLER_UA.test(navigator.userAgent))) {
                 return null;
             }
 

@@ -18,6 +18,19 @@ describe("robots.txt route", () => {
     expect(createRobotsTxt()).toContain("Content-Signal: ai-train=no, search=yes, ai-input=no");
   });
 
+  it("blocks contribution, auth, and task form crawl traps", () => {
+    const robotsTxt = createRobotsTxt();
+
+    expect(robotsTxt).toContain("Disallow: /tr/kelime-katkisi");
+    expect(robotsTxt).toContain("Disallow: /tr/kelime-katkisi/*");
+    expect(robotsTxt).toContain("Disallow: /en/contribute-word");
+    expect(robotsTxt).toContain("Disallow: /en/contribute-word/*");
+    expect(robotsTxt).toContain("Disallow: /tr/geri-bildirim/yeni");
+    expect(robotsTxt).toContain("Disallow: /en/feedback/new");
+    expect(robotsTxt).toContain("Disallow: /tr/giris-yap");
+    expect(robotsTxt).toContain("Disallow: /en/signin");
+  });
+
   it("serves robots.txt as plain text", async () => {
     const response = GET();
     const robotsTxt = await response.text();

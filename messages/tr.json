@@ -676,7 +676,26 @@
     "WordSections": "Kelime bilgileri",
     "Save": "Kelimeyi kaydet",
     "Unsave": "Kelimenin kaydını kaldır",
-    "saveFailed": "Kaydedilen kelimeler güncellenemedi. Lütfen tekrar deneyin."
+    "saveFailed": "Kaydedilen kelimeler güncellenemedi. Lütfen tekrar deneyin.",
+    "SpellingWarningTitle": "Yazım Uyarısı",
+    "SpellingWarningBody": "Bu sözcük sıklıkla {wrong} biçiminde yanlış yazılır. Doğru yazım {correct} şeklindedir.",
+    "GalatiMeshurNoteTitle": "Galat-ı Meşhur Notu",
+    "GalatiMeshurCorrectUsage": "Doğru kullanım: {correctUsage}",
+    "GalatiMeshurReadMore": "Galat-ı meşhur ayrıntısını oku",
+    "InflectionsTitle": "Biçim Bilgisi ve Çekimler",
+    "InflectionsSyllables": "{count} hece",
+    "InflectionsOpenBuilder": "Kelime oluşturucuda incele",
+    "InflectionPlural": "Çoğul",
+    "InflectionAccusative": "Belirtme (-ı/-i)",
+    "InflectionDative": "Yönelme (-a/-e)",
+    "InflectionLocative": "Bulunma (-da/-de)",
+    "InflectionAblative": "Ayrılma (-dan/-den)",
+    "InflectionGenitive": "İlgi (-ın/-in)",
+    "InflectionPresent": "Şimdiki zaman",
+    "InflectionPast": "Görülen geçmiş",
+    "InflectionFuture": "Gelecek zaman",
+    "InflectionAorist": "Geniş zaman",
+    "InflectionNegation": "Olumsuz"
   },
   "Actions": {
     "SuggestNewWord": "Yeni Kelime Öner",
@@ -1712,7 +1731,12 @@
     "letterPopularDescription": "Bu harfte daha sık ziyaret edilen maddeler.",
     "letterAllTitle": "{letter} dizini",
     "letterAllDescription": "{count} kelime bağlantısı sunucuda oluşturuldu.",
-    "noWordsForLetter": "Bu harfle başlayan kelime bulunamadı."
+    "noWordsForLetter": "Bu harfle başlayan kelime bulunamadı.",
+    "previousPage": "Önceki sayfa",
+    "nextPage": "Sonraki sayfa",
+    "pageOf": "Sayfa {page} / {totalPages}",
+    "paginationLabel": "Harf dizini sayfaları",
+    "letterPageMetaTitle": "{letter} harfi ile başlayan kelimeler (Sayfa {page})"
   },
   "SavedWords": {
     "Library": {

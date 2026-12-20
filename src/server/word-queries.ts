@@ -129,7 +129,12 @@ async function findWordData(db: typeof database, candidateFilter: SQL, purifiedN
                     'name', u.name,
                     'image', u.image
                   ),
-                  'voteCount', 0
+                  'voteCount', COALESCE(
+                    (SELECT SUM(pv.vote_type)::int
+                    FROM pronunciation_votes pv
+                    WHERE pv.pronunciation_id = p.id),
+                    0
+                  )
                 ))
                 FROM pronunciations p
                 JOIN users u ON p."user_id" = u.id

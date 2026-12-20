@@ -2,15 +2,20 @@ import { escapeXml, getWordCanonicalUrl } from "@/src/lib/seo-utils";
 import {
   getEditorialWords,
   getPriorityWords,
+  getUsageGuideWords,
   PRIORITY_WORD_LIMIT,
 } from "@/src/lib/seo-word-index";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [editorial, priority] = await Promise.all([
+  const [editorial, usageGuideWords, priority] = await Promise.all([
     getEditorialWords().catch((error) => {
       console.error("Failed to read editorial words for the sitemap", error);
+      return [];
+    }),
+    getUsageGuideWords().catch((error) => {
+      console.error("Failed to read usage guide words for the sitemap", error);
       return [];
     }),
     getPriorityWords(PRIORITY_WORD_LIMIT).catch((error) => {
@@ -18,7 +23,7 @@ export async function GET() {
       return [];
     }),
   ]);
-  const names = new Set([...editorial, ...priority].map(({ name }) => name));
+  const names = new Set([...editorial, ...usageGuideWords, ...priority].map(({ name }) => name));
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';

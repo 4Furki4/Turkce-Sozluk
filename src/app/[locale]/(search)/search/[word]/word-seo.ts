@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
 
-import { getWordCanonicalUrl } from "@/src/lib/seo-utils";
+import {
+    getStaticRouteCanonicalUrl,
+    getWordCanonicalUrl,
+    getWordsHubCanonicalUrl,
+    getWordsLetterCanonicalUrl,
+} from "@/src/lib/seo-utils";
+import { normalizeTurkishLetter } from "@/src/lib/turkish-alphabet";
 import { getWordEditorial } from "@/src/lib/word-editorial";
 import {
     classifyWordIndexability,
     getPointerTargetNames,
     getSubstantiveMeanings,
 } from "@/src/lib/word-indexability";
+import type { WordUsageGuideContext } from "@/src/server/usage-guides";
 
 import type { WordSearchResult } from "@/types";
 
 type WordEntryData = WordSearchResult["word_data"];
 
 function buildWordTitleSignal(wordData: WordEntryData, isEnglish: boolean) {
-    const meaningCount = getSubstantiveMeanings(wordData.meanings).length;
+    const substantiveMeanings = getSubstantiveMeanings(wordData.meanings);
+    const meaningCount = substantiveMeanings.length;
+    const hasExamples = substantiveMeanings.some((meaning) => Boolean(meaning.sentence?.trim()));
     const relatedPhraseCount = wordData.relatedPhrases?.length ?? 0;
     const hasManyMeanings = meaningCount >= 3;
     const hasRelatedPhrases = relatedPhraseCount > 0;
@@ -21,38 +30,69 @@ function buildWordTitleSignal(wordData: WordEntryData, isEnglish: boolean) {
     const hasPronunciation = Boolean(wordData.phonetic);
 
     if (hasManyMeanings && hasRelatedPhrases) {
+        if (hasExamples) {
+            return isEnglish
+                ? `${meaningCount} meanings, phrases and examples`
+                : `${meaningCount} anlamı, deyimleri ve örnekleri`;
+        }
         return isEnglish
-            ? `${meaningCount} meanings, phrases and examples`
-            : `${meaningCount} anlamı, deyimleri ve örnekleri`;
+            ? `${meaningCount} meanings, phrases and usage`
+            : `${meaningCount} anlamı, deyimleri ve kullanımı`;
     }
 
     if (hasRelatedPhrases) {
+        if (hasExamples) {
+            return isEnglish
+                ? "phrases, examples and usage"
+                : "deyimleri, örnekleri ve kullanımı";
+        }
         return isEnglish
-            ? "phrases, examples and usage"
-            : "deyimleri, örnekleri ve kullanımı";
+            ? "phrases and usage"
+            : "deyimleri ve kullanımı";
     }
 
     if (hasRoot && hasPronunciation) {
+        if (hasExamples) {
+            return isEnglish
+                ? "origin, pronunciation and examples"
+                : "kökeni, telaffuzu ve örnekleri";
+        }
         return isEnglish
-            ? "origin, pronunciation and examples"
-            : "kökeni, telaffuzu ve örnekleri";
+            ? "origin, pronunciation and meaning"
+            : "kökeni, telaffuzu ve anlamı";
     }
 
     if (hasRoot) {
+        if (hasExamples) {
+            return isEnglish
+                ? "origin, examples and usage"
+                : "kökeni, örnekleri ve kullanımı";
+        }
         return isEnglish
-            ? "origin, examples and usage"
-            : "kökeni, örnekleri ve kullanımı";
+            ? "origin and meaning"
+            : "kökeni ve anlamı";
     }
 
     if (hasPronunciation) {
+        if (hasExamples) {
+            return isEnglish
+                ? "pronunciation, examples and usage"
+                : "telaffuzu, örnekleri ve kullanımı";
+        }
         return isEnglish
-            ? "pronunciation, examples and usage"
-            : "telaffuzu, örnekleri ve kullanımı";
+            ? "pronunciation and meaning"
+            : "telaffuzu ve anlamı";
+    }
+
+    if (hasExamples) {
+        return isEnglish
+            ? "meaning, examples and usage"
+            : "anlamı, örnekleri ve kullanımı";
     }
 
     return isEnglish
-        ? "meaning, examples and usage"
-        : "anlamı, örnekleri ve kullanımı";
+        ? "meaning and usage"
+        : "anlamı ve kullanımı";
 }
 
 export function buildWordJsonLd(wordData: WordEntryData, locale: string) {
@@ -88,6 +128,55 @@ export function buildWordJsonLd(wordData: WordEntryData, locale: string) {
     };
 }
 
+export function buildWordBreadcrumbJsonLd(wordData: WordEntryData, locale: string) {
+    if (locale === "en") {
+        return null;
+    }
+
+    const editorial = getWordEditorial(wordData.word_name, locale);
+    if (!editorial && classifyWordIndexability(wordData) !== "indexable") {
+        return null;
+    }
+
+    const initialLetter = normalizeTurkishLetter(wordData.word_name.charAt(0));
+    const items: { "@type": "ListItem"; position: number; name: string; item: string }[] = [
+        {
+            "@type": "ListItem",
+            position: 1,
+            name: "Türkçe Sözlük",
+            item: getStaticRouteCanonicalUrl("/", "tr"),
+        },
+        {
+            "@type": "ListItem",
+            position: 2,
+            name: "Kelime Dizini",
+            item: getWordsHubCanonicalUrl("tr"),
+        },
+    ];
+
+    if (initialLetter) {
+        items.push({
+            "@type": "ListItem",
+            position: items.length + 1,
+            name: initialLetter.toLocaleUpperCase("tr-TR"),
+            item: getWordsLetterCanonicalUrl(initialLetter, "tr"),
+        });
+    }
+
+    items.push({
+        "@type": "ListItem",
+        position: items.length + 1,
+        name: wordData.word_name,
+        item: getWordCanonicalUrl(wordData.word_name, "tr"),
+    });
+
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: items,
+    };
+}
+
 export function buildWordNotFoundMetadata(wordName: string, locale: string): Metadata {
     const title = locale === "en"
         ? `"${wordName}" not found in Turkish Dictionary`
@@ -111,6 +200,7 @@ export function buildWordMetadata(
     requestedWordName: string,
     locale: string,
     wordData: WordEntryData | undefined,
+    usageContext?: WordUsageGuideContext,
 ): Metadata {
     if (!wordData) {
         return buildWordNotFoundMetadata(requestedWordName, locale);
@@ -170,7 +260,12 @@ export function buildWordMetadata(
 
     const relatedWords = wordData.relatedWords?.map((word) => word.related_word_name) ?? [];
     const relatedPhrases = wordData.relatedPhrases?.map((phrase) => phrase.related_phrase) ?? [];
-    const firstMeaning = getSubstantiveMeanings(wordData.meanings)[0]?.meaning ?? "";
+    const substantiveMeanings = getSubstantiveMeanings(wordData.meanings);
+    const firstMeaning = substantiveMeanings[0]?.meaning ?? "";
+    const hasExamples = substantiveMeanings.some((meaning) => Boolean(meaning.sentence?.trim()));
+    const misspellingHint = !isEnglish && usageContext?.misspellings.length
+        ? ` Doğru yazımı ${canonicalWordName} (${usageContext.misspellings[0]} değil).`
+        : "";
 
     const titleSignal = buildWordTitleSignal(wordData, isEnglish);
     const defaultTitle = isEnglish
@@ -178,9 +273,18 @@ export function buildWordMetadata(
         : `${canonicalWordName} ne demek? | ${titleSignal} | Türkçe Sözlük`;
     const title = editorial ? `${editorial.title} | Türkçe Sözlük` : defaultTitle;
 
+    const trDetailSuffix = hasExamples
+        ? "anlamı, örnek cümleleri ve kullanımı"
+        : wordData.root?.root
+            ? "anlamı, kökeni ve kullanımı"
+            : "anlamı ve kullanımı";
+    const enDetailSuffix = hasExamples
+        ? "definition, example sentences, and usage"
+        : "definition and usage";
+
     const defaultDescription = isEnglish
-        ? `Official definition, pronunciation, and example sentences for the Turkish word "${canonicalWordName}": ${firstMeaning}. Learn more with our community-driven dictionary.`
-        : `"${canonicalWordName}" kelimesinin resmi tanımı, okunuşu ve örnek cümleleri: ${firstMeaning}. Toplulukla gelişen sözlüğümüzle daha fazlasını öğrenin.`;
+        ? `"${canonicalWordName}" ${enDetailSuffix}: ${firstMeaning}. Explore related words and inflections in Turkish Dictionary.`
+        : `"${canonicalWordName}" ${trDetailSuffix}: ${firstMeaning}.${misspellingHint}`;
     const description = editorial?.description ?? defaultDescription;
 
     const baseKeywords = isEnglish

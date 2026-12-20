@@ -26,13 +26,14 @@ import { preferencesState, toggleBlur } from "@/src/store/preferences";
 import { cn } from "@/lib/utils";
 import CustomDropdown from "./heroui/custom-dropdown";
 import { Session } from "@/src/lib/auth-client";
-import { useLocaleSwitchHref } from "@/src/hooks/useLocaleSwitchHref";
+import { LocaleSwitchLink } from "./locale-switch-link";
 import { useState } from "react";
 import { startNavigationProgress } from "@/src/lib/navigation-progress";
 import { getPlainSearchAction, getSearchQueryHref, getWordSearchHref } from "@/src/lib/search-route";
 import { useQueryClient } from "@tanstack/react-query";
 import { beginWordQueryLatency } from "@/src/lib/word-query-latency";
 import { beginSearchOutcome } from "@/src/lib/search-outcome";
+import { requestAutocompleteSync } from "@/src/lib/autocomplete-sync-status";
 
 type NavbarProps = {
   session: Session | null;
@@ -74,7 +75,6 @@ export default function Navbar({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [navbarSearchQuery, setNavbarSearchQuery] = useState("");
-  const languageSwitchHref = useLocaleSwitchHref();
   const isAuthPage = ["/signup", "/signin", "/forgot-password"].includes(
     pathName
   );
@@ -239,6 +239,7 @@ export default function Navbar({
               <form action={getPlainSearchAction(locale)} method="get" onSubmit={handleNavbarSearch} className="w-full">
                 <Input
                   value={navbarSearchQuery}
+                  onFocus={() => requestAutocompleteSync()}
                   onValueChange={setNavbarSearchQuery}
                   aria-label={SearchIntl}
                   placeholder={`${SearchIntl}...`}
@@ -260,29 +261,23 @@ export default function Navbar({
         ) : null}
         <NavbarItem>
           {locale === "en" ? (
-            <NextIntlLink
+            <LocaleSwitchLink
               className="w-full hidden md:block px-1 py-1"
-              // @ts-ignore
-              href={languageSwitchHref}
-              locale="tr"
-              data-skip-navigation-progress
+              targetLocale="tr"
             >
               <span className="flex items-center gap-2">
                 <Languages aria-label={ariaLanguages} className="w-5 h-5 xs:w-6 xs:h-6" /> TR
               </span>
-            </NextIntlLink>
+            </LocaleSwitchLink>
           ) : (
-            <NextIntlLink
+            <LocaleSwitchLink
               className="w-full hidden md:block px-1 py-1"
-              // @ts-ignore
-              href={languageSwitchHref}
-              locale="en"
-              data-skip-navigation-progress
+              targetLocale="en"
             >
               <span className="flex items-center gap-2">
                 <Languages aria-label={ariaLanguages} className="w-5 h-5 xs:w-6 xs:h-6" /> EN
               </span>
-            </NextIntlLink>
+            </LocaleSwitchLink>
           )}
         </NavbarItem>
         <CustomDropdown>

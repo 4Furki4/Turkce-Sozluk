@@ -1,31 +1,61 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/src/trpc/react";
 import {
     getLocalAutocompleteVersion,
     updateLocalAutocompleteList,
 } from "@/src/lib/offline-db";
 import { useOnlineStatus } from "@/src/hooks/use-online-status";
-import { emitAutocompleteSyncStatus } from "@/src/lib/autocomplete-sync-status";
+import {
+    AUTOCOMPLETE_SYNC_REQUEST_EVENT,
+    emitAutocompleteSyncStatus,
+} from "@/src/lib/autocomplete-sync-status";
+
+const BOT_UA_PATTERN =
+    /googlebot|bingbot|yandex|duckduckbot|slurp|baiduspider|applebot|petalbot|facebookexternalhit|twitterbot|linkedinbot|headlesschrome/i;
+
+function isAutomatedBrowser(): boolean {
+    if (typeof navigator === "undefined") return true;
+    return Boolean(navigator.webdriver) || BOT_UA_PATTERN.test(navigator.userAgent);
+}
 
 /**
- * This component runs in the background on app load.
- * It checks if the local autocomplete list is stale
- * and updates it if necessary.
+ * Syncs the local autocomplete list only after a real user interacts with search.
+ * Deferring past initial page load prevents stateless crawlers (such as Googlebot)
+ * from downloading the full dictionary index on every rendered page.
  */
 export function AutocompleteSync() {
     const isOnline = useOnlineStatus();
+    const [shouldSync, setShouldSync] = useState(false);
 
-    // 1. Get the server's version
+    useEffect(() => {
+        if (typeof indexedDB === "undefined") return;
+        // Initialize the local IndexedDB schema without making any network requests.
+        void getLocalAutocompleteVersion().catch(() => undefined);
+    }, []);
+
+    useEffect(() => {
+        if (isAutomatedBrowser()) return;
+
+        const handleRequest = () => setShouldSync(true);
+        window.addEventListener(AUTOCOMPLETE_SYNC_REQUEST_EVENT, handleRequest);
+        return () => {
+            window.removeEventListener(AUTOCOMPLETE_SYNC_REQUEST_EVENT, handleRequest);
+        };
+    }, []);
+
+    // 1. Get the server's version only after search interaction
     const { data: serverVersion } =
         api.word.getAutocompleteListVersion.useQuery(undefined, {
-            enabled: isOnline,
+            enabled: isOnline && shouldSync,
+            staleTime: 1000 * 60 * 15,
+            refetchOnWindowFocus: false,
         });
 
     // 2. This effect runs when the serverVersion is loaded
     useEffect(() => {
-        if (!isOnline || !serverVersion) return; // Wait for the query to finish
+        if (!isOnline || !shouldSync || !serverVersion) return;
 
         const syncData = async () => {
             const normalizedServerVersion = String(serverVersion);
@@ -60,7 +90,7 @@ export function AutocompleteSync() {
         };
 
         syncData();
-    }, [isOnline, serverVersion]);
+    }, [isOnline, shouldSync, serverVersion]);
 
     return null; // This component renders nothing
 }

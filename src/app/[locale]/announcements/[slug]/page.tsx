@@ -11,6 +11,7 @@ import { MarkdownRenderer } from "@/src/components/markdown-renderer";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import CustomCard from "@/src/components/customs/heroui/custom-card";
+import { getAnnouncementCanonicalUrl } from "@/src/lib/seo-utils";
 interface AnnouncementDetailPageProps {
   params: Promise<{
     locale: string;
@@ -39,9 +40,13 @@ export async function generateMetadata({
       locale: locale as "en" | "tr",
     });
 
+    const resolvedLocale = locale === "en" ? "en" : "tr";
     return {
       title: announcement.title,
       description: announcement.excerpt || undefined,
+      alternates: {
+        canonical: getAnnouncementCanonicalUrl(slug, resolvedLocale),
+      },
       openGraph: announcement.imageUrl
         ? {
           images: [

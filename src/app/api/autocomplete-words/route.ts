@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     return new Response(acceptsGzip ? new Uint8Array(payload.gzip) : payload.json, {
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "no-store",
+        "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
         "Vary": "Accept-Encoding",
         "X-Autocomplete-Version": snapshot.version,
         ...(acceptsGzip ? { "Content-Encoding": "gzip" } : {}),

@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { getPathname, Link } from "@/src/i18n/routing";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -68,8 +69,7 @@ export function useTaskMenuLinks() {
     [locale, source],
   );
 }
-/** A real localized anchor. Modifier clicks and new tabs retain their normal behavior. */
-export function TaskLink({ href, onClick, ...props }: Props) {
+function TaskLinkWithSource({ href, onClick, ...props }: Props) {
   const source = useTaskSource();
   const generatedId = useId();
   const target = targetWithSource(href, source);
@@ -77,12 +77,30 @@ export function TaskLink({ href, onClick, ...props }: Props) {
     <Link
       {...props}
       id={props.id ?? `task-link-${generatedId}`}
+      rel={props.rel ?? "nofollow"}
       href={target as ComponentProps<typeof Link>["href"]}
       onClick={(event) => {
         rememberSource(event, source);
         onClick?.(event);
       }}
     />
+  );
+}
+
+/** A real localized anchor. Modifier clicks and new tabs retain their normal behavior. */
+export function TaskLink({ href, onClick, ...props }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <Link
+          {...props}
+          rel={props.rel ?? "nofollow"}
+          href={href as ComponentProps<typeof Link>["href"]}
+        />
+      }
+    >
+      <TaskLinkWithSource {...props} href={href} onClick={onClick} />
+    </Suspense>
   );
 }
 

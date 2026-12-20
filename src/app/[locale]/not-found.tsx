@@ -1,10 +1,12 @@
+"use client";
+
 import { Link } from "@/src/i18n/routing";
 import { ArrowLeft, BookOpenText } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import styles from "./not-found.module.css";
 
-export default async function NotFound() {
-    const t = await getTranslations("NotFoundPage");
+export default function NotFound() {
+    const t = useTranslations("NotFoundPage");
 
     return (
         <section className={`${styles.page} relative flex w-full items-center overflow-hidden bg-background/40`}>

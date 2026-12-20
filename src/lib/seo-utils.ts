@@ -7,7 +7,6 @@ type PathParams = Record<string, string>;
 
 export const INDEXABLE_STATIC_ROUTE_KEYS = [
     "/",
-    "/search",
     "/word-list",
     "/announcements",
     "/feedback",
@@ -163,6 +162,28 @@ export function getWordsLetterCanonicalPath(letter: string, locale: SeoLocale): 
 
 export function getWordsLetterCanonicalUrl(letter: string, locale: SeoLocale): string {
     return getAbsoluteUrl(getWordsLetterCanonicalPath(letter, locale));
+}
+
+export function getGalatiMeshurCanonicalPath(id: number | string, locale: SeoLocale): string {
+    const encodedId = encodeURIComponent(String(id));
+    return locale === "en"
+        ? `/en/galati-meshur/${encodedId}`
+        : `/tr/galati-meshur/${encodedId}`;
+}
+
+export function getGalatiMeshurCanonicalUrl(id: number | string, locale: SeoLocale): string {
+    return getAbsoluteUrl(getGalatiMeshurCanonicalPath(id, locale));
+}
+
+export function getAnnouncementCanonicalPath(slug: string, locale: SeoLocale): string {
+    const encodedSlug = encodeURIComponent(slug);
+    return locale === "en"
+        ? `/en/announcements/${encodedSlug}`
+        : `/tr/duyurular/${encodedSlug}`;
+}
+
+export function getAnnouncementCanonicalUrl(slug: string, locale: SeoLocale): string {
+    return getAbsoluteUrl(getAnnouncementCanonicalPath(slug, locale));
 }
 
 export function getWordRoute(wordName: string) {

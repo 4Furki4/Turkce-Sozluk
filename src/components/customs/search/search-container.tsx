@@ -24,6 +24,7 @@ import { beginWordQueryLatency } from "@/src/lib/word-query-latency";
 import { beginSearchOutcome } from "@/src/lib/search-outcome";
 import {
     AUTOCOMPLETE_SYNC_STATUS_EVENT,
+    requestAutocompleteSync,
     type AutocompleteSyncStatusDetail,
 } from "@/src/lib/autocomplete-sync-status";
 
@@ -70,8 +71,10 @@ export default function SearchContainer({
         period: 'last7Days'
     }, {
         staleTime: 1000 * 60 * 60 * 24, // 24 hours
-        enabled: showTrending && isOnline,
+        enabled: showTrending && isOnline && !initialTrendingWords,
         initialData: initialTrendingWords,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
     });
 
     const debouncedInput = useDebounce(wordInput, 300);
@@ -392,8 +395,10 @@ export default function SearchContainer({
                         autoFocus={autoFocus}
                         aria-label={searchMode === "meaning" ? t("hero.searchByMeaningPlaceholder") : t("hero.searchPlaceholder")}
                         value={wordInput}
+                        onFocus={() => requestAutocompleteSync()}
                         onKeyDown={handleKeyDown}
                         onValueChange={(val) => {
+                            requestAutocompleteSync();
                             setWordInput(val);
                             if (val.trim()) {
                                 setInputError("");

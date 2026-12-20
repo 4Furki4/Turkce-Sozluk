@@ -1,4 +1,5 @@
 import GamesPage from "@/src/_pages/games/games-page";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -14,6 +15,9 @@ export async function generateMetadata({ params }: GamesRouteProps): Promise<Met
     return {
         title: t("metaTitle"),
         description: t("metaDescription"),
+        alternates: {
+            canonical: getStaticRouteCanonicalUrl("/games", resolvedLocale),
+        },
     };
 }
 

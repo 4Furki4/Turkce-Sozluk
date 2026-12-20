@@ -6,6 +6,8 @@ import { headers } from "next/headers";
 import { redirect, getPathname } from "@/src/i18n/routing";
 import React, { ReactNode } from "react";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Dashboard",
   description: "CRUD operations for the Turkish Dictionary",

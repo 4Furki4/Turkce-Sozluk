@@ -1,91 +1,101 @@
-import { api, getServerSession, HydrateClient } from '@/src/trpc/server';
-import { Metadata } from 'next';
-import WordResultClient from './word-result-client';
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { cache } from "react";
-import { scheduleSearchLog } from "@/src/server/search-logging";
-import WordCardWrapper from '@/src/components/customs/word-card-wrapper';
-import { buildWordJsonLd, buildWordMetadata } from './word-seo';
-import type { WordSearchResult } from '@/types';
-import WordDetailShell from './word-detail-shell';
-import { NoScriptNotice } from '@/src/components/progressive-enhancement/no-script-notice';
-import WordPageFallback from './word-page-fallback';
-import WordUsageNote from './word-usage-note';
-import { getWordEditorial } from '@/src/lib/word-editorial';
+import { setRequestLocale } from "next-intl/server";
+import DOMPurify from "isomorphic-dompurify";
 
-const isDynamicServerUsageError = (error: unknown) =>
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    error.digest === "DYNAMIC_SERVER_USAGE";
+import { db } from "@/db";
+import { readWord } from "@/src/server/word-cache";
+import { getWordUsageGuideContext, type WordUsageGuideContext } from "@/src/server/usage-guides";
+import WordCardWrapper from "@/src/components/customs/word-card-wrapper";
+import { NoScriptNotice } from "@/src/components/progressive-enhancement/no-script-notice";
+import { getWordEditorial } from "@/src/lib/word-editorial";
+import type { WordSearchResult } from "@/types";
+import WordDetailShell from "./word-detail-shell";
+import WordEnrichment from "./word-enrichment";
+import WordPageFallback from "./word-page-fallback";
+import WordResultClient from "./word-result-client";
+import { buildWordBreadcrumbJsonLd, buildWordJsonLd, buildWordMetadata } from "./word-seo";
+import WordUsageNote from "./word-usage-note";
 
-const safeServerRead = async <T,>(
-    label: string,
-    read: Promise<T>,
-    fallback: T,
-): Promise<T> => {
-    try {
-        return await read;
-    } catch (error) {
-        if (isDynamicServerUsageError(error)) {
-            throw error;
-        }
+// Cache public word pages via on-demand ISR so repeat visits and crawlers avoid live DB reads.
+export const revalidate = 86400;
+export const dynamicParams = true;
+export function generateStaticParams() {
+    return [];
+}
 
-        console.warn(`[SearchResultPage] ${label} unavailable; rendering offline-capable fallback.`);
-        return fallback;
-    }
+const EMPTY_USAGE_CONTEXT: WordUsageGuideContext = {
+    misspellings: [],
+    galatiMeshur: null,
 };
 
-const getWord = cache((name: string) => api.word.getWord({ name, skipLogging: true }));
+function safeDecodeWord(raw: string): string | null {
+    try {
+        return decodeURIComponent(raw).trim();
+    } catch {
+        return null;
+    }
+}
 
-// This is the updated metadata generation function
+const getWord = cache(async (name: string): Promise<WordSearchResult[]> => {
+    const purifiedName = DOMPurify.sanitize(name);
+    if (!purifiedName) return [];
+    return readWord(db, purifiedName);
+});
+
+const getUsageContext = cache(async (wordId: number): Promise<WordUsageGuideContext> => {
+    return getWordUsageGuideContext(wordId).catch(() => EMPTY_USAGE_CONTEXT);
+});
+
 export async function generateMetadata({
     params,
 }: {
-    params: Promise<{ word: string, locale: string }>
+    params: Promise<{ word: string; locale: string }>;
 }): Promise<Metadata> {
     const { word, locale } = await params;
-    const wordName = decodeURIComponent(word);
-    const [result] = await safeServerRead(
-        "metadata word lookup",
-        getWord(wordName),
-        [],
-    );
-    return buildWordMetadata(wordName, locale, result?.word_data as WordSearchResult["word_data"] | undefined);
+    const wordName = safeDecodeWord(word);
+    if (!wordName || wordName.includes("_")) {
+        return buildWordMetadata(wordName ?? "", locale, undefined);
+    }
+
+    const [result] = await getWord(wordName);
+    const wordData = result?.word_data as WordSearchResult["word_data"] | undefined;
+    const usageContext = wordData?.word_id
+        ? await getUsageContext(wordData.word_id)
+        : undefined;
+
+    return buildWordMetadata(wordName, locale, wordData, usageContext);
 }
 
-// export async function generateStaticParams() {
-//     const data = await db.query.words.findMany({
-//         columns: {
-//             name: true
-//         }
-//     })
-//     return data.map((word) => ({ word: word.name }))
-// }
-
-export default async function SearchResultPage(
-    props: {
-        params: Promise<{ locale: string, word: string }>
-
-    }
-) {
+export default async function SearchResultPage(props: {
+    params: Promise<{ locale: string; word: string }>;
+}) {
     const params = await props.params;
+    const resolvedLocale = params.locale === "en" ? "en" : "tr";
+    setRequestLocale(resolvedLocale);
 
-    const { locale } = params;
-
-    // Properly decode URL parameters with special characters like commas
-    const decodedWordName = decodeURIComponent(params.word);
-
-    const [session, results] = await Promise.all([
-        safeServerRead("session", getServerSession(), null),
-        safeServerRead("word lookup", getWord(decodedWordName), []),
-    ]);
-    const wordData = results[0]?.word_data as WordSearchResult["word_data"] | undefined;
-    if (wordData?.word_id) {
-        scheduleSearchLog({ wordId: wordData.word_id, userId: session?.user?.id ?? null });
+    const decodedWordName = safeDecodeWord(params.word);
+    if (!decodedWordName) {
+        notFound();
     }
-    const jsonLd = wordData ? buildWordJsonLd(wordData, locale) : null;
-    const editorial = wordData ? getWordEditorial(wordData.word_name, locale) : undefined;
-    const resolvedLocale = locale === "en" ? "en" : "tr";
+
+    const isPatternQuery = decodedWordName.includes("_");
+    const results = isPatternQuery ? [] : await getWord(decodedWordName);
+    const wordData = results[0]?.word_data as WordSearchResult["word_data"] | undefined;
+
+    // Return a real HTTP 404 for genuinely missing words instead of a 200 soft-404.
+    if (!wordData && !isPatternQuery) {
+        notFound();
+    }
+
+    const usageContext = wordData?.word_id
+        ? await getUsageContext(wordData.word_id)
+        : EMPTY_USAGE_CONTEXT;
+
+    const jsonLd = wordData ? buildWordJsonLd(wordData, resolvedLocale) : null;
+    const breadcrumbJsonLd = wordData ? buildWordBreadcrumbJsonLd(wordData, resolvedLocale) : null;
+    const editorial = wordData ? getWordEditorial(wordData.word_name, resolvedLocale) : undefined;
 
     return (
         <WordDetailShell>
@@ -93,6 +103,12 @@ export default async function SearchResultPage(
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+            ) : null}
+            {breadcrumbJsonLd ? (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
                 />
             ) : null}
 
@@ -106,26 +122,31 @@ export default async function SearchResultPage(
             />
             <div className="js-enhanced-word-result">
                 {wordData ? (
-                    <HydrateClient>
+                    <>
                         <WordCardWrapper
                             data={[{ word_data: wordData }]}
                             locale={resolvedLocale}
-                            session={session as any}
+                            session={null}
                             isOnline={true}
                             headingLevel="h1"
                         />
-                    </HydrateClient>
+                        <WordEnrichment
+                            wordData={wordData}
+                            locale={resolvedLocale}
+                            usageContext={usageContext}
+                        />
+                    </>
                 ) : (
-                    <HydrateClient>
+                    <>
                         <NoScriptNotice>
-                            {locale === "en"
+                            {resolvedLocale === "en"
                                 ? `No server-rendered dictionary entry was found for "${decodedWordName}". Offline and pattern search require JavaScript.`
                                 : `"${decodedWordName}" için sunucuda oluşturulmuş sözlük kaydı bulunamadı. Çevrim dışı arama ve desen arama JavaScript gerektirir.`}
                         </NoScriptNotice>
-                        <WordResultClient session={session} wordName={decodedWordName} />
-                    </HydrateClient>
+                        <WordResultClient session={null} wordName={decodedWordName} />
+                    </>
                 )}
             </div>
         </WordDetailShell>
-    )
+    );
 }

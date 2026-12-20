@@ -2,6 +2,7 @@ import { auth } from "@/src/lib/auth";
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
 import { api, HydrateClient } from "@/src/trpc/server";
 import LeaderboardsPage from "@/src/_pages/leaderboards/leaderboards-page";
 import { NoScriptNotice } from "@/src/components/progressive-enhancement/no-script-notice";
@@ -14,9 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "Leaderboards" });
 
+    const resolvedLocale = locale === "en" ? "en" : "tr";
     return {
         title: t("title"),
         description: t("description"),
+        alternates: {
+            canonical: getStaticRouteCanonicalUrl("/leaderboards", resolvedLocale),
+        },
     };
 }
 

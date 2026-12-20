@@ -7,10 +7,10 @@ import { Session } from '@/src/lib/auth';
 import Image from "next/image";
 import logo from "@/public/svg/navbar/logo.svg";
 
-export default async function Footer({ session }: { session: Session | null }) {
-    const t = await getTranslations("Footer");
-    const tFeedback = await getTranslations("Feedback");
-    const tNavbar = await getTranslations("Navbar"); // Fetching for Title
+export default async function Footer({ session, locale }: { session: Session | null; locale?: string }) {
+    const t = await (locale ? getTranslations({ locale, namespace: "Footer" }) : getTranslations("Footer"));
+    const tFeedback = await (locale ? getTranslations({ locale, namespace: "Feedback" }) : getTranslations("Feedback"));
+    const tNavbar = await (locale ? getTranslations({ locale, namespace: "Navbar" }) : getTranslations("Navbar"));
 
     const footerLinks = {
         dictionary: [
@@ -124,7 +124,7 @@ export default async function Footer({ session }: { session: Session | null }) {
                             <ul className="space-y-3">
                                 {footerLinks.community.map(link => (
                                     <li key={link.href}>
-                                        <NextIntlLink href={link.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                                        <NextIntlLink href={link.href} rel={link.href === "/contribute-word" ? "nofollow" : undefined} className="text-sm text-muted-foreground hover:text-primary transition-colors">
                                             {link.label}
                                         </NextIntlLink>
                                     </li>

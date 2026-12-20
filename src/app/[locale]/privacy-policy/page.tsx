@@ -1,9 +1,25 @@
 import { useTranslations } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import type { Metadata } from "next";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
 
 interface PrivacyPolicyPageProps {
     params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: PrivacyPolicyPageProps): Promise<Metadata> {
+    const { locale } = await params;
+    const resolvedLocale = locale === "en" ? "en" : "tr";
+    const t = await getTranslations({ locale: resolvedLocale, namespace: "PrivacyPolicy" });
+
+    return {
+        title: t("title"),
+        description: t("introduction"),
+        alternates: {
+            canonical: getStaticRouteCanonicalUrl("/privacy-policy", resolvedLocale),
+        },
+    };
 }
 
 export default function PrivacyPolicyPage({ params }: PrivacyPolicyPageProps) {

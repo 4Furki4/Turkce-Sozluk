@@ -29,6 +29,7 @@ export const env = createEnv({
     MEILI_MASTER_KEY: z.string().optional(),
     UPSTASH_REDIS_REST_URL: z.string().url(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
+    SITEMAP_INCLUDE_FULL_ARCHIVE: z.enum(["true", "false"]).optional(),
   },
 
   /**
@@ -68,6 +69,7 @@ export const env = createEnv({
     MEILI_MASTER_KEY: process.env.MEILI_MASTER_KEY,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    SITEMAP_INCLUDE_FULL_ARCHIVE: process.env.SITEMAP_INCLUDE_FULL_ARCHIVE,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

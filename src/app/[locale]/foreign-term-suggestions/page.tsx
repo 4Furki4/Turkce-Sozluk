@@ -5,6 +5,7 @@ import { suggestionStatusEnum } from "@/db/schema/foreign_term_suggestions";
 import { auth } from "@/src/lib/auth";
 import { api, HydrateClient } from "@/src/trpc/server";
 import { Metadata } from "next";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -49,9 +50,13 @@ export async function generateMetadata({
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "ForeignTermSuggestions" });
 
+    const resolvedLocale = locale === "en" ? "en" : "tr";
     return {
         title: t("title"),
         description: t("subtitle"),
+        alternates: {
+            canonical: getStaticRouteCanonicalUrl("/foreign-term-suggestions", resolvedLocale),
+        },
     };
 }
 

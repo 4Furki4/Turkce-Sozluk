@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { UsageGuide } from "@/src/components/usage-guides/usage-guide";
 import { Link } from "@/src/i18n/routing";
-import { api } from "@/src/trpc/server";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
+import { getCachedGalatiMeshurList } from "@/src/server/usage-guides";
 import { ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -8,20 +10,68 @@ type Props = {
     params: Promise<{ locale: string }>;
 };
 
+// Data stays 24h-cached in unstable_cache; force-dynamic prevents empty prerenders during DB-less Docker builds.
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const resolvedLocale = locale === "en" ? "en" : "tr";
+    const t = await getTranslations({ locale: resolvedLocale, namespace: "Home.HomeExtras" });
+    const title = `${t("galatiMeshurTitle")} — ${t("galatiMeshurSubtitle")}`;
+    const description = t("galatiMeshurDescription");
+
+    return {
+        title,
+        description,
+        alternates: {
+            canonical: getStaticRouteCanonicalUrl("/galati-meshur", resolvedLocale),
+        },
+        robots: {
+            index: resolvedLocale === "tr",
+            follow: true,
+        },
+        openGraph: {
+            title,
+            description,
+            type: "website",
+            locale: resolvedLocale === "en" ? "en_US" : "tr_TR",
+        },
+        twitter: {
+            title,
+            description,
+            card: "summary_large_image",
+        },
+    };
+}
+
 export default async function GalatiMeshurListPage({ params }: Props) {
     const { locale } = await params;
-    setRequestLocale(locale);
+    const resolvedLocale = locale === "en" ? "en" : "tr";
+    setRequestLocale(resolvedLocale);
 
-    const [t, firstPage] = await Promise.all([
-        getTranslations("Home.HomeExtras"),
-        api.extras.getGalatiMeshur({ limit: 1, offset: 0 }),
+    const [t, data] = await Promise.all([
+        getTranslations({ locale: resolvedLocale, namespace: "Home.HomeExtras" }),
+        getCachedGalatiMeshurList(),
     ]);
-    const { data } = firstPage.total > 1
-        ? await api.extras.getGalatiMeshur({ limit: firstPage.total, offset: 0 })
-        : firstPage;
+
+    const jsonLd = resolvedLocale === "tr" && data.length > 0
+        ? {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Galat-ı Meşhur — Yaygın Olarak Doğru Bilinen Yanlışlar",
+            url: getStaticRouteCanonicalUrl("/galati-meshur", "tr"),
+            inLanguage: "tr",
+        }
+        : null;
 
     return (
         <UsageGuide current="/galati-meshur">
+            {jsonLd ? (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+            ) : null}
             <div className="mt-6 sm:mt-8">
                 {data.length === 0 ? (
                     <p className="text-foreground/75">{t("noGalatiMeshurFound")}</p>

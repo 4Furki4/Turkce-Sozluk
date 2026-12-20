@@ -1,4 +1,9 @@
-import { buildWordJsonLd, buildWordMetadata, buildWordNotFoundMetadata } from "../word-seo";
+import {
+    buildWordBreadcrumbJsonLd,
+    buildWordJsonLd,
+    buildWordMetadata,
+    buildWordNotFoundMetadata,
+} from "../word-seo";
 import type { WordSearchResult } from "@/types";
 
 const wordData: WordSearchResult["word_data"] = {
@@ -197,5 +202,51 @@ describe("word SEO metadata", () => {
         expect(metadata.title).toEqual({
             absolute: "göz ne demek? | 3 anlamı, deyimleri ve örnekleri | Türkçe Sözlük",
         });
+    });
+
+    it("omits example claims from title and description when no example sentence exists", () => {
+        const noExampleWord: WordSearchResult["word_data"] = {
+            ...wordData,
+            word_name: "betik",
+            phonetic: "",
+            root: { root: "", language_en: "", language_tr: "", language_code: "" },
+            relatedPhrases: [],
+            meanings: [{
+                ...wordData.meanings[0],
+                sentence: "",
+                author: "",
+            }],
+        };
+
+        const metadata = buildWordMetadata("betik", "tr", noExampleWord);
+
+        expect(metadata.title).toEqual({
+            absolute: "betik ne demek? | anlamı ve kullanımı | Türkçe Sözlük",
+        });
+        expect(metadata.description).not.toContain("örnek cümleleri");
+    });
+
+    it("includes misspelling guidance in Turkish meta description when usage context exists", () => {
+        const metadata = buildWordMetadata("yalnız", "tr", { ...wordData, word_name: "yalnız" }, {
+            misspellings: ["yanlız"],
+            galatiMeshur: null,
+        });
+
+        expect(metadata.description).toContain("Doğru yazımı yalnız (yanlız değil).");
+    });
+
+    it("builds breadcrumb JSON-LD for Turkish indexable entries only", () => {
+        const breadcrumb = buildWordBreadcrumbJsonLd(wordData, "tr");
+
+        expect(breadcrumb).toMatchObject({
+            "@type": "BreadcrumbList",
+            itemListElement: [
+                { position: 1, name: "Türkçe Sözlük", item: "https://turkce-sozluk.com/tr" },
+                { position: 2, name: "Kelime Dizini", item: "https://turkce-sozluk.com/tr/kelimeler" },
+                { position: 3, name: "K", item: "https://turkce-sozluk.com/tr/kelimeler/k" },
+                { position: 4, name: "kitap", item: "https://turkce-sozluk.com/tr/arama/kitap" },
+            ],
+        });
+        expect(buildWordBreadcrumbJsonLd(wordData, "en")).toBeNull();
     });
 });

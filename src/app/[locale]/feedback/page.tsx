@@ -5,6 +5,8 @@ import { feedbackStatusEnum, feedbackTypeEnum } from "@/db/schema/feedbacks";
 import { auth } from "@/src/lib/auth";
 import { api, HydrateClient } from "@/src/trpc/server";
 import { headers } from "next/headers";
+import type { Metadata } from "next";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
@@ -41,6 +43,21 @@ const getFeedbackHref = (locale: string, nextParams: Record<string, string | num
 
     return `/${locale === "en" ? "en/feedback" : "tr/geri-bildirim"}${params.toString() ? `?${params.toString()}` : ""}`;
 };
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: FeedbackPageProps): Promise<Metadata> {
+    const { locale } = await params;
+    const resolvedLocale = locale === "en" ? "en" : "tr";
+    const t = await getTranslations({ locale: resolvedLocale, namespace: "Feedback" });
+
+    return {
+        title: t("title"),
+        alternates: {
+            canonical: getStaticRouteCanonicalUrl("/feedback", resolvedLocale),
+        },
+    };
+}
 
 export default async function FeedbackPage({ params, searchParams }: FeedbackPageProps) {
     const { locale } = await params;

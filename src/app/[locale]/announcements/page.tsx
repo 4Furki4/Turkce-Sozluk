@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { api } from "@/src/trpc/server";
 import Announcement from "@/src/_pages/announcements/announcements-card";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
 
 interface AnnouncementsPageProps {
   params: Promise<{
@@ -16,11 +17,15 @@ export async function generateMetadata({
   params
 }: AnnouncementsPageProps): Promise<Metadata> {
   const { locale } = await params;
+  const resolvedLocale = locale === "en" ? "en" : "tr";
   const t = await getTranslations({ locale, namespace: "Announcements" });
 
   return {
     title: t("meta.title"),
     description: t("meta.description"),
+    alternates: {
+      canonical: getStaticRouteCanonicalUrl("/announcements", resolvedLocale),
+    },
   };
 }
 

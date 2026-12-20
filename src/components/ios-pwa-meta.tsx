@@ -1,7 +1,5 @@
-import { useLocale } from 'next-intl';
 
-export default function IOSPWAMeta() {
-    const locale = useLocale();
+export default function IOSPWAMeta({ locale = "tr" }: { locale?: string }) {
     const isEnglish = locale === 'en';
     const title = isEnglish ? "Modern Turkish Dictionary" : "Çağdaş Türkçe Sözlük";
 

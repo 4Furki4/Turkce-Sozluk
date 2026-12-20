@@ -7,6 +7,8 @@ import React from "react";
 import SavedWordsPage from "@/src/components/customs/saved-words-page";
 import { getSavedWordsCountInput, getSavedWordsInput, readSavedWordsState } from "@/src/lib/saved-words-input";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { locale } = await params
   return {

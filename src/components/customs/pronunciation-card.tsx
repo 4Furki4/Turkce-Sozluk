@@ -52,12 +52,14 @@ export const PronunciationCard: FC<PronunciationCardProps> = ({
     const [playingId, setPlayingId] = useState<number | null>(null);
     const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
+    const shouldFetchPronunciations = enabled && (Boolean(session) || initialPronunciations === undefined);
     const { data: fetchedPronunciations, isLoading } = api.word.getPronunciationsForWord.useQuery({
         wordId
     }, {
-        enabled
+        enabled: shouldFetchPronunciations,
+        refetchOnWindowFocus: false,
     });
-    const pronunciations = (enabled ? fetchedPronunciations : undefined) ?? initialPronunciations;
+    const pronunciations = (shouldFetchPronunciations ? fetchedPronunciations : undefined) ?? initialPronunciations;
 
     const utils = api.useUtils();
     const { mutate: toggleVote } = api.vote.togglePronunciationVote.useMutation({

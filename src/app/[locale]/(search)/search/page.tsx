@@ -1,11 +1,33 @@
+import type { Metadata } from "next";
 import { redirect } from "@/src/i18n/routing";
 import SearchPageClient from "./_pages/search-page-client";
 import Hero from "@/src/components/hero";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
 import {
   normalizeSearchWord,
   OFFLINE_SEARCH_PARAM,
   SEARCH_QUERY_PARAM,
 } from "@/src/lib/search-route";
+import { setRequestLocale } from "next-intl/server";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const resolvedLocale = locale === "en" ? "en" : "tr";
+
+  return {
+    alternates: {
+      canonical: getStaticRouteCanonicalUrl("/", resolvedLocale),
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
+  };
+}
 
 export default async function Page(
   props: {
@@ -14,6 +36,7 @@ export default async function Page(
   }
 ) {
   const { locale } = await props.params;
+  setRequestLocale(locale);
   const searchParams = await props.searchParams;
 
   const parsedWord = normalizeSearchWord(

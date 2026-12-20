@@ -14,6 +14,7 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
+// Data reads stay 24h-cached in unstable_cache; force-dynamic avoids baking empty DB HTML during Docker builds.
 export const dynamic = "force-dynamic";
 
 async function safeSeoRead<T>(read: Promise<T>, fallback: T): Promise<T> {
@@ -83,7 +84,7 @@ export default async function WordsHubPage({ params }: Props) {
   ]);
 
   return (
-    <main className="w-full bg-background/40 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="w-full bg-background/40 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl gap-10">
         <header className="border-b border-border/70 pb-8">
           <p className="text-xs font-mono uppercase tracking-widest text-primary">
@@ -149,6 +150,6 @@ export default async function WordsHubPage({ params }: Props) {
           </section>
         ) : null}
       </div>
-    </main>
+    </div>
   );
 }

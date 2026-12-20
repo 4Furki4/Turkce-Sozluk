@@ -1,7 +1,26 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import OfflineDictionaryClient from "./offline-dictionary-client";
 import CustomCard from "@/src/components/customs/heroui/custom-card";
 import { NoScriptNotice } from "@/src/components/progressive-enhancement/no-script-notice";
+import { getStaticRouteCanonicalUrl } from "@/src/lib/seo-utils";
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
+    const resolvedLocale = locale === "en" ? "en" : "tr";
+    const t = await getTranslations({ locale: resolvedLocale, namespace: "OfflineDictionary" });
+
+    return {
+        title: t("title"),
+        alternates: {
+            canonical: getStaticRouteCanonicalUrl("/offline-dictionary", resolvedLocale),
+        },
+    };
+}
 
 export default async function OfflineDictionaryPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;

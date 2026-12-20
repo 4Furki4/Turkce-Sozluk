@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata, Viewport } from "next";
 import "@/app/globals.css";
 import { TRPCReactProvider } from "@/src/trpc/react";
@@ -10,8 +11,6 @@ import { Toaster } from "@/src/components/customs/sonner";
 import Footer from "@/src/components/customs/footer";
 import { routing } from "@/src/i18n/routing";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
-import { auth } from "@/src/lib/auth";
 import { Params } from "next/dist/server/request/params";
 import NavbarAndSidebar from "@/src/components/customs/navbar-and-sidebar";
 import { BackgroundGradient } from "@/src/components/customs/background-gradient";
@@ -20,7 +19,7 @@ import NavigationProgressBar from "@/src/components/customs/navigation-progress-
 import PageTransition from "@/src/components/customs/page-transition";
 // import { SessionProvider } from "next-auth/react"; // Removed
 import ProfileGuard from "@/src/components/customs/profile-guard";
-import { getBaseUrl, getCanonicalPathname } from "@/src/lib/seo-utils";
+import { getBaseUrl } from "@/src/lib/seo-utils";
 import PWAServiceWorker from "@/src/components/pwa-service-worker";
 import OnlineStatusBridge from "@/src/components/online-status-bridge";
 import { AutocompleteSync } from "@/src/components/customs/complete-sync";
@@ -51,9 +50,6 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const isEnglish = locale === 'en';
-  const requestHeaders = await headers();
-  const currentPath = requestHeaders.get("x-current-path") ?? (isEnglish ? "/en" : "/tr");
-  const canonicalPath = getCanonicalPathname(currentPath);
 
   // --- Unified, SEO-friendly Description ---
   // Using a single, strong description ensures a consistent message.
@@ -133,9 +129,6 @@ export async function generateMetadata({
       description, // Using the unified description
       // The twitter:image is also automatically added
     },
-    alternates: {
-      canonical: canonicalPath,
-    },
     robots: isEnglish
       ? {
         index: false,
@@ -165,25 +158,19 @@ export default async function RootLayout({
   params: Promise<Params>
 }) {
   const { locale } = await params;
-  const requestHeaders = await headers();
-  const session = await auth.api.getSession({
-    headers: requestHeaders
-  }).catch(() => {
-    console.warn("[RootLayout] Session unavailable; rendering anonymous shell.");
-    return null;
-  });
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
-  const messages = await getMessages();
   setRequestLocale(locale);
-  const t = await getTranslations("Navbar");
+  const messages = await getMessages({ locale });
+  const t = await getTranslations({ locale, namespace: "Navbar" });
+  const session = null;
 
   return (
     <html suppressHydrationWarning lang={locale}>
       <head>
         <script id="home-intro-session" dangerouslySetInnerHTML={{ __html: HOME_INTRO_BOOTSTRAP }} />
-        <IOSPWAMeta />
+        <IOSPWAMeta locale={locale} />
       </head>
 
       <body className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} font-sans antialiased relative`}>
@@ -194,7 +181,9 @@ export default async function RootLayout({
                 <WebMcpRegistrar />
                 <AutocompleteSync />
                 <PWAServiceWorker />
-                <NavigationProgressBar />
+                <Suspense fallback={null}>
+                  <NavigationProgressBar />
+                </Suspense>
                 <ProfileGuard />
                 <div className="flex flex-col min-h-screen">
                   <PreferencesInitializer />
@@ -234,7 +223,7 @@ export default async function RootLayout({
                     <BackgroundGradient />
                     <PageTransition>{children}</PageTransition>
                   </main>
-                  <Footer session={session} />
+                  <Footer session={session} locale={locale} />
                 </div>
             </Providers>
             <Toaster />
