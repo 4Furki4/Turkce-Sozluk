@@ -14,6 +14,7 @@ export const INDEXABLE_STATIC_ROUTE_KEYS = [
     "/privacy-policy",
     "/sik-yapilan-yanlislar",
     "/galati-meshur",
+    "/concepts",
     "/games",
     "/word-builder",
     "/leaderboards",
@@ -186,6 +187,17 @@ export function getAnnouncementCanonicalUrl(slug: string, locale: SeoLocale): st
     return getAbsoluteUrl(getAnnouncementCanonicalPath(slug, locale));
 }
 
+export function getConceptCanonicalPath(slug: string, locale: SeoLocale): string {
+    const encodedSlug = encodeURIComponent(slug);
+    return locale === "en"
+        ? `/en/concepts/${encodedSlug}`
+        : `/tr/konular/${encodedSlug}`;
+}
+
+export function getConceptCanonicalUrl(slug: string, locale: SeoLocale): string {
+    return getAbsoluteUrl(getConceptCanonicalPath(slug, locale));
+}
+
 export function getWordRoute(wordName: string) {
     return {
         pathname: "/search/[word]" as const,
@@ -223,6 +235,7 @@ const EXTRA_TURKISH_DASHBOARD_REDIRECTS: ExtraRedirectMap = {
         "/dashboard/gundelik-kelimeler/[id]/duzenle",
         "/tr/dashboard/gundelik-kelimeler/[id]/duzenle",
     ],
+    "/dashboard/concepts": ["/dashboard/konular", "/tr/dashboard/konular"],
 };
 
 const LEGACY_TURKISH_WORD_BUILDER_PATH = "/fiil-cekim-olusturucu";

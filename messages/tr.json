@@ -424,6 +424,7 @@
       "offlineDictionary": "Çevrim Dışı Sözlük",
       "wordList": "Kelime Listesi",
       "wordIndex": "Kelime Dizini",
+      "concepts": "Konu Sözlükleri",
       "announcements": "Duyurular",
       "seeFeedback": "Geri Bildirimler",
       "privacy": "Gizlilik Politikası",
@@ -685,6 +686,8 @@
     "InflectionsTitle": "Biçim Bilgisi ve Çekimler",
     "InflectionsSyllables": "{count} hece",
     "InflectionsOpenBuilder": "Kelime oluşturucuda incele",
+    "ConceptGuidesTitle": "Konu Sözlükleri",
+    "ConceptGuidesBody": "Bu kelimeyi aşağıdaki tematik sözlük dizinlerinde ilgili kavramlarla birlikte inceleyebilirsiniz:",
     "InflectionPlural": "Çoğul",
     "InflectionAccusative": "Belirtme (-ı/-i)",
     "InflectionDative": "Yönelme (-a/-e)",
@@ -1445,6 +1448,91 @@
       "editWord": "Günün kelimesini düzenle: {word}",
       "deleteWord": "Günün kelimesini kaldır: {word}"
     },
+    "concepts": {
+      "title": "Konu Sözlükleri",
+      "subtitle": "Veritabanındaki doğrulanmış kelimelerle tematik kavram sayfaları taslağı üretin, inceleyin ve onaylayarak yayınlayın.",
+      "runtimeBadge": "Ajan: {provider} ({model})",
+      "viewPublicHub": "Yayındaki Konular",
+      "loading": "Yükleniyor…",
+      "empty": "Bu filtreye uyan konu sözlüğü bulunamadı.",
+      "wordCountBadge": "{count} kelime",
+      "statuses": {
+        "all": "Tümü",
+        "draft": "Taslak",
+        "published": "Yayında",
+        "archived": "Arşiv"
+      },
+      "agent": {
+        "title": "Konu Sözlüğü Ajanı",
+        "draftOnlyHint": "Tüm ajan çıktıları önce taslak olarak kaydedilir.",
+        "topicLabel": "Konu veya tema",
+        "topicPlaceholder": "Örn: bitkiler, denizcilik, mutfak, duygular…",
+        "wordCountLabel": "Hedef kelime",
+        "generateButton": "Taslak Üret",
+        "autoPickButton": "Otomatik Konu Seç",
+        "opportunitiesTitle": "Veritabanından Önerilen Konular",
+        "refresh": "Yenile",
+        "draftFromOpportunity": "Bu Konudan Taslak Üret",
+        "externalHookTitle": "OpenBot / OpenClaw API uç noktaları (Bearer token)"
+      },
+      "filters": {
+        "searchLabel": "Konu ara",
+        "searchPlaceholder": "Başlık, slug veya kaynak sorgu ile filtrele…"
+      },
+      "actions": {
+        "review": "İncele / Düzenle",
+        "closeEditor": "Düzenleyiciyi Kapat",
+        "publish": "Yayınla",
+        "unpublish": "Taslağa Al",
+        "open": "Aç",
+        "copyShare": "Paylaşım Metnini Kopyala",
+        "archive": "Arşivle",
+        "delete": "Sil",
+        "confirmDelete": "Silmeyi Onayla"
+      },
+      "editor": {
+        "title": "Taslak İnceleme ve Düzenleme",
+        "subtitle": "Yayınlamak için en az {minWords} doğrulanmış sözlük kelimesi gerekir.",
+        "saveDraft": "Taslağı Kaydet",
+        "saveAndPublish": "Kaydet ve Yayınla",
+        "titleTr": "Türkçe Başlık",
+        "slug": "URL Slug",
+        "titleEn": "İngilizce Başlık (isteğe bağlı)",
+        "summaryEn": "İngilizce Özet (isteğe bağlı)",
+        "summaryTr": "Türkçe SEO Özeti",
+        "introTr": "Editoryal Giriş (Türkçe)",
+        "introEn": "Editoryal Giriş (İngilizce, isteğe bağlı)",
+        "shareCopyTr": "Paylaşım / Tanıtım Metni",
+        "wordsTitle": "Seçilen Doğrulanmış Kelimeler ({count})",
+        "addWordLabel": "Sözlükten kelime ekle",
+        "addWordPlaceholder": "En az 2 harf yazarak sözlükte ara…",
+        "defaultSectionLabel": "Yeni kelime alt başlığı",
+        "sectionColumn": "Alt başlık",
+        "noteColumn": "Kısa not",
+        "notePlaceholder": "İsteğe bağlı bağlam notu…",
+        "removeWord": "Kelimeyi çıkar",
+        "faqTitle": "Sık Sorulan Sorular",
+        "addFaq": "Soru Ekle",
+        "faqQuestion": "Soru",
+        "faqAnswer": "Cevap",
+        "removeFaq": "Soruyu sil"
+      },
+      "messages": {
+        "generated": "\"{title}\" taslağı {count} doğrulanmış kelimeyle oluşturuldu.",
+        "generateFailed": "Konu taslağı üretilemedi.",
+        "saved": "Konu sözlüğü kaydedildi.",
+        "saveFailed": "Değişiklikler kaydedilemedi.",
+        "published": "Konu sözlüğü yayınlandı ve site haritasına eklendi.",
+        "movedToDraft": "Konu sözlüğü taslak durumuna alındı.",
+        "archived": "Konu sözlüğü arşivlendi.",
+        "statusFailed": "Durum güncellenemedi.",
+        "deleted": "Konu sözlüğü silindi.",
+        "deleteFailed": "Konu sözlüğü silinemedi.",
+        "wordsRequired": "En az bir doğrulanmış kelime eklemelisiniz.",
+        "copiedShare": "Paylaşım metni panoya kopyalandı.",
+        "copyFailed": "Panoya kopyalanamadı."
+      }
+    },
     "adminHistory": {
       "title": "İşlem geçmişi",
       "all": "Tümü",
@@ -1505,7 +1593,8 @@
         "word_relation": "Kelime ilişkisi",
         "phrase_relation": "Söz öbeği ilişkisi",
         "relation_suggestion": "İlişki önerisi",
-        "foreign_suggestion": "Yabancı terim önerisi"
+        "foreign_suggestion": "Yabancı terim önerisi",
+        "concept_page": "Konu sözlüğü"
       },
       "details": {
         "before": "Önce",
@@ -3407,6 +3496,36 @@
       "part-of-speech": "Kelime türleri",
       "languages": "Diller",
       "roots": "Kökler"
+    }
+  },
+  "Concepts": {
+    "meta": {
+      "title": "Türkçe Konu Sözlükleri ve Kavram Dizinleri",
+      "description": "Bitkilerden denizciliğe, edebiyattan mutfağa kadar belirli konular etrafında derlenmiş doğrulanmış Türkçe kelime dizinleri."
+    },
+    "hub": {
+      "badge": "Konu ve Kavram Dizinleri",
+      "title": "Türkçe Konu Sözlükleri",
+      "description": "Belirli alanlar, kültür başlıkları ve köken kümeleri etrafında derlenen Türkçe kelimeleri anlamları, kökenleri ve örnekleriyle tek sayfada keşfedin.",
+      "countBadge": "{count} konu dizini",
+      "browseAlphabet": "Alfabetik Dizin (A–Z)",
+      "listLabel": "Yayınlanmış konu sözlükleri",
+      "wordCount": "{count} kelime",
+      "sectionCount": "{count} alt başlık",
+      "openGuide": "Konu sözlüğünü incele",
+      "emptyTitle": "Yeni konu sözlükleri hazırlanıyor",
+      "emptyDescription": "Editör onayından geçen ilk tematik kelime dizinleri çok yakında burada yayınlanacak.",
+      "exploreMisspellings": "Sık Yapılan Yazım Yanlışları",
+      "exploreGalati": "Galat-ı Meşhur Rehberi"
+    },
+    "detail": {
+      "breadcrumbs": "Sayfa yolu",
+      "updatedOn": "Güncelleme: {date}",
+      "jumpToSection": "Bölümlere hızlı geçiş",
+      "inspectWord": "Kelime maddesini aç",
+      "faqTitle": "Sık Sorulan Sorular",
+      "relatedTitle": "Diğer Konu Sözlükleri",
+      "backToHub": "Tüm konu sözlüklerine dön"
     }
   }
 }

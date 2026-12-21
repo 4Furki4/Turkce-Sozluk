@@ -16,6 +16,7 @@ export default async function Footer({ session, locale }: { session: Session | n
         dictionary: [
             { href: "/word-list" as const, label: t("links.wordList") },
             { href: "/words" as const, label: t("links.wordIndex") },
+            { href: "/concepts" as const, label: t("links.concepts") },
             { href: "/announcements" as const, label: t("links.announcements") },
             { href: "/offline-dictionary" as const, label: t("links.offlineDictionary") },
         ],

@@ -2,6 +2,7 @@ import {
     INDEXABLE_STATIC_ROUTE_KEYS,
     escapeXml,
     getAnnouncementCanonicalUrl,
+    getConceptCanonicalUrl,
     getGalatiMeshurCanonicalUrl,
     getStaticRouteCanonicalUrl,
 } from "@/src/lib/seo-utils";
@@ -9,11 +10,12 @@ import {
     getPublishedAnnouncementSitemapEntries,
     getPublishedGalatiMeshurSitemapEntries,
 } from "@/src/lib/seo-word-index";
+import { getPublishedConceptPageSitemapEntries } from "@/src/server/concept-pages";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-    const [galatiEntries, announcementEntries] = await Promise.all([
+    const [galatiEntries, announcementEntries, conceptEntries] = await Promise.all([
         getPublishedGalatiMeshurSitemapEntries().catch((error) => {
             console.error("Failed to load galati-meshur sitemap entries", error);
             return [];
@@ -22,10 +24,15 @@ export async function GET() {
             console.error("Failed to load announcement sitemap entries", error);
             return [];
         }),
+        getPublishedConceptPageSitemapEntries().catch((error) => {
+            console.error("Failed to load concept page sitemap entries", error);
+            return [];
+        }),
     ]);
 
     const urls = [
         ...INDEXABLE_STATIC_ROUTE_KEYS.map((routeKey) => getStaticRouteCanonicalUrl(routeKey, "tr")),
+        ...conceptEntries.map(({ slug }) => getConceptCanonicalUrl(slug, "tr")),
         ...galatiEntries.map(({ id }) => getGalatiMeshurCanonicalUrl(id, "tr")),
         ...announcementEntries.map(({ slug }) => getAnnouncementCanonicalUrl(slug, "tr")),
     ];

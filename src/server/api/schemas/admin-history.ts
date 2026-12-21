@@ -2,7 +2,7 @@ import { z } from "zod";
 import { dashboardRangeSchema, dashboardSnapshotSchema, DEFAULT_DASHBOARD_RANGE } from "./dashboard";
 
 export const AUDIT_ACTIONS = ["create", "update", "delete", "approve", "reject", "assign", "revoke"] as const;
-export const AUDIT_TARGETS = ["word", "word_attribute", "meaning_attribute", "author", "part_of_speech", "language", "root", "user", "request", "feedback", "announcement", "daily_word", "misspelling", "galatimeshur", "badge", "badge_assignment", "word_relation", "phrase_relation", "relation_suggestion", "foreign_suggestion"] as const;
+export const AUDIT_TARGETS = ["word", "word_attribute", "meaning_attribute", "author", "part_of_speech", "language", "root", "user", "request", "feedback", "announcement", "daily_word", "misspelling", "galatimeshur", "badge", "badge_assignment", "word_relation", "phrase_relation", "relation_suggestion", "foreign_suggestion", "concept_page"] as const;
 export const adminHistoryFiltersSchema = z.object({
   actorId: z.string().trim().max(128).default(""),
   targetType: z.enum(["all", ...AUDIT_TARGETS]).default("all"),

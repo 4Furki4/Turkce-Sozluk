@@ -30,6 +30,13 @@ export const env = createEnv({
     UPSTASH_REDIS_REST_URL: z.string().url(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
     SITEMAP_INCLUDE_FULL_ARCHIVE: z.enum(["true", "false"]).optional(),
+    CONCEPT_AGENT_SECRET: z.string().min(16).optional(),
+    CONCEPT_AGENT_PROVIDER: z.enum(["auto", "gemini", "openai", "deterministic"]).optional(),
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_MODEL: z.string().min(1).optional(),
+    OPENAI_API_KEY: z.string().min(1).optional(),
+    OPENAI_MODEL: z.string().min(1).optional(),
+    OPENAI_BASE_URL: z.string().url().optional(),
   },
 
   /**
@@ -70,6 +77,13 @@ export const env = createEnv({
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
     SITEMAP_INCLUDE_FULL_ARCHIVE: process.env.SITEMAP_INCLUDE_FULL_ARCHIVE,
+    CONCEPT_AGENT_SECRET: process.env.CONCEPT_AGENT_SECRET,
+    CONCEPT_AGENT_PROVIDER: process.env.CONCEPT_AGENT_PROVIDER,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    GEMINI_MODEL: process.env.GEMINI_MODEL,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    OPENAI_MODEL: process.env.OPENAI_MODEL,
+    OPENAI_BASE_URL: process.env.OPENAI_BASE_URL,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

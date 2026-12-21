@@ -23,6 +23,7 @@ import { relatedPhrases } from "@/db/schema/related_phrases";
 import { wordRelationSuggestions } from "@/db/schema/word_relation_suggestions";
 import { badges, usersToBadges } from "@/db/schema/gamification";
 import { foreignTermSuggestions } from "@/db/schema/foreign_term_suggestions";
+import { conceptPages } from "@/db/schema/concept_pages";
 import type { adminAuditEvents } from "@/db/schema/admin_audit";
 
 export type AuditDatabase = typeof applicationDb;
@@ -89,6 +90,7 @@ const entities = {
   badge: entity("badge", badges, ["slug", "nameTr", "nameEn", "descriptionTr", "descriptionEn", "icon", "requirementType", "requirementValue", "category"], "slug", "slug"),
   relationSuggestion: entity("relation_suggestion", wordRelationSuggestions, ["id", "wordId", "relatedWordId", "status", "reviewedAt", "reviewedBy"]),
   foreignSuggestion: entity("foreign_suggestion", foreignTermSuggestions, ["id", "status", "createdWordId", "resolvedAt", "resolvedBy"]),
+  conceptPage: entity("concept_page", conceptPages, ["id", "slug", "status", "titleTr", "publishedAt", "reviewedAt", "reviewedBy"], "slug"),
 };
 
 function pairEntity(type: string, table: AnyPgTable, first: string, second: string, fields: string[]): Entity {
@@ -130,6 +132,11 @@ for (const [name, action] of [["addRelatedWord", "create"], ["removeRelatedWord"
 for (const [name, action] of [["addRelatedPhrase", "create"], ["removeRelatedPhrase", "delete"]] as const) register(`admin.wordRelations.${name}`, phrase, action, "pair:wordId:relatedPhraseId", "pair:wordId:relatedPhraseId");
 for (const [name, action] of [["acceptSuggestion", "approve"], ["dismissSuggestion", "reject"], ["restoreSuggestion", "update"]] as const) register(`admin.wordRelations.${name}`, entities.relationSuggestion, action);
 for (const action of ["approve", "reject"] as const) register(`foreignTermSuggestion.${action}`, entities.foreignSuggestion, action, "suggestionId");
+register("admin.conceptPages.generateDraft", entities.conceptPage, "create");
+register("admin.conceptPages.create", entities.conceptPage, "create");
+register("admin.conceptPages.update", entities.conceptPage, "update");
+register("admin.conceptPages.setStatus", entities.conceptPage, "update");
+register("admin.conceptPages.delete", entities.conceptPage, "delete");
 
 // Do not extend a query-bearing 90-day triage record into 365-day history.
 export const ADMIN_AUDIT_EXCLUSIONS: Record<string, string> = {

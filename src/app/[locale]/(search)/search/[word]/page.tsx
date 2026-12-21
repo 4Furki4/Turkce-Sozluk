@@ -28,6 +28,7 @@ export function generateStaticParams() {
 const EMPTY_USAGE_CONTEXT: WordUsageGuideContext = {
     misspellings: [],
     galatiMeshur: null,
+    conceptPages: [],
 };
 
 function safeDecodeWord(raw: string): string | null {

@@ -423,6 +423,7 @@
     "links": {
       "wordList": "Word List",
       "wordIndex": "Word Index",
+      "concepts": "Topic Guides",
       "offlineDictionary": "Offline Dictionary",
       "announcements": "Announcements",
       "seeFeedback": "See Feedback",
@@ -690,6 +691,8 @@
     "InflectionsTitle": "Morphology & Inflections",
     "InflectionsSyllables": "{count} syllables",
     "InflectionsOpenBuilder": "Explore in Word Builder",
+    "ConceptGuidesTitle": "Topic Guides",
+    "ConceptGuidesBody": "Explore this word alongside related vocabulary in these curated topic guides:",
     "InflectionPlural": "Plural",
     "InflectionAccusative": "Accusative",
     "InflectionDative": "Dative",
@@ -1456,6 +1459,91 @@
       "editWord": "Edit daily word: {word}",
       "deleteWord": "Remove daily word: {word}"
     },
+    "concepts": {
+      "title": "Concept Pages",
+      "subtitle": "Generate DB-grounded thematic vocabulary guides, review every entry, and publish when ready.",
+      "runtimeBadge": "Agent: {provider} ({model})",
+      "viewPublicHub": "Public Hub",
+      "loading": "Loading…",
+      "empty": "No concept pages match the current filter.",
+      "wordCountBadge": "{count} words",
+      "statuses": {
+        "all": "All",
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "agent": {
+        "title": "Concept Page Agent",
+        "draftOnlyHint": "All generated pages are saved as drafts for manual review.",
+        "topicLabel": "Topic or theme",
+        "topicPlaceholder": "e.g., bitkiler, denizcilik, mutfak, duygular…",
+        "wordCountLabel": "Target words",
+        "generateButton": "Generate Draft",
+        "autoPickButton": "Auto-Pick Best Topic",
+        "opportunitiesTitle": "Suggested Opportunities from Dictionary Data",
+        "refresh": "Refresh",
+        "draftFromOpportunity": "Generate Draft from Topic",
+        "externalHookTitle": "OpenBot / OpenClaw API endpoints (Bearer token)"
+      },
+      "filters": {
+        "searchLabel": "Search concept pages",
+        "searchPlaceholder": "Filter by title, slug, or source query…"
+      },
+      "actions": {
+        "review": "Review / Edit",
+        "closeEditor": "Close Editor",
+        "publish": "Publish",
+        "unpublish": "Move to Draft",
+        "open": "Open",
+        "copyShare": "Copy Share Blurb",
+        "archive": "Archive",
+        "delete": "Delete",
+        "confirmDelete": "Confirm Delete"
+      },
+      "editor": {
+        "title": "Draft Review & Curation",
+        "subtitle": "At least {minWords} verified dictionary words are required before publishing.",
+        "saveDraft": "Save Draft",
+        "saveAndPublish": "Save & Publish",
+        "titleTr": "Turkish Title",
+        "slug": "URL Slug",
+        "titleEn": "English Title (optional)",
+        "summaryEn": "English Summary (optional)",
+        "summaryTr": "Turkish SEO Summary",
+        "introTr": "Editorial Intro (Turkish)",
+        "introEn": "Editorial Intro (English, optional)",
+        "shareCopyTr": "Share / Outreach Blurb",
+        "wordsTitle": "Selected Verified Words ({count})",
+        "addWordLabel": "Add word from dictionary",
+        "addWordPlaceholder": "Type at least 2 characters to search…",
+        "defaultSectionLabel": "Default section for added words",
+        "sectionColumn": "Section",
+        "noteColumn": "Context note",
+        "notePlaceholder": "Optional short context note…",
+        "removeWord": "Remove word",
+        "faqTitle": "Frequently Asked Questions",
+        "addFaq": "Add FAQ",
+        "faqQuestion": "Question",
+        "faqAnswer": "Answer",
+        "removeFaq": "Remove FAQ"
+      },
+      "messages": {
+        "generated": "Draft \"{title}\" created with {count} verified words.",
+        "generateFailed": "Failed to generate concept draft.",
+        "saved": "Concept page saved.",
+        "saveFailed": "Could not save concept page.",
+        "published": "Concept page published and added to sitemap.",
+        "movedToDraft": "Concept page moved back to draft.",
+        "archived": "Concept page archived.",
+        "statusFailed": "Could not update status.",
+        "deleted": "Concept page deleted.",
+        "deleteFailed": "Could not delete concept page.",
+        "wordsRequired": "At least one verified dictionary word is required.",
+        "copiedShare": "Share blurb copied to clipboard.",
+        "copyFailed": "Could not copy to clipboard."
+      }
+    },
     "adminHistory": {
       "title": "Administrative history",
       "all": "All",
@@ -1516,7 +1604,8 @@
         "word_relation": "Word relation",
         "phrase_relation": "Phrase relation",
         "relation_suggestion": "Relation suggestion",
-        "foreign_suggestion": "Foreign-term suggestion"
+        "foreign_suggestion": "Foreign-term suggestion",
+        "concept_page": "Concept page"
       },
       "details": {
         "before": "Before",
@@ -3441,6 +3530,36 @@
       "part-of-speech": "Parts of speech",
       "languages": "Languages",
       "roots": "Roots"
+    }
+  },
+  "Concepts": {
+    "meta": {
+      "title": "Turkish Topic Guides & Concept Vocabularies",
+      "description": "Curated Turkish vocabulary guides grouped by topic—from botany and maritime terms to literature and cuisine."
+    },
+    "hub": {
+      "badge": "Thematic Concept Guides",
+      "title": "Turkish Topic Guides",
+      "description": "Explore verified Turkish dictionary entries organized around real-world topics, cultural domains, and word origins.",
+      "countBadge": "{count} topic guides",
+      "browseAlphabet": "A–Z Word Index",
+      "listLabel": "Published topic guides",
+      "wordCount": "{count} words",
+      "sectionCount": "{count} sections",
+      "openGuide": "Open topic guide",
+      "emptyTitle": "New topic guides are on the way",
+      "emptyDescription": "Curated thematic vocabulary guides will appear here as soon as they pass editorial review.",
+      "exploreMisspellings": "Common Misspellings",
+      "exploreGalati": "Galat-ı Meşhur Guide"
+    },
+    "detail": {
+      "breadcrumbs": "Breadcrumbs",
+      "updatedOn": "Updated: {date}",
+      "jumpToSection": "Jump to section",
+      "inspectWord": "Open dictionary entry",
+      "faqTitle": "Frequently Asked Questions",
+      "relatedTitle": "More Topic Guides",
+      "backToHub": "Back to all topic guides"
     }
   }
 }

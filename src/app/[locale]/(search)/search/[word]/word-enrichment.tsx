@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CheckCircle2, Layers } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Compass, Layers } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/src/i18n/routing";
@@ -22,8 +22,9 @@ export default async function WordEnrichment({
   const inflections = buildWordInflectionSummary(wordData.word_name, partsOfSpeech);
   const misspellings = usageContext?.misspellings ?? [];
   const galatiMeshur = usageContext?.galatiMeshur ?? null;
+  const conceptPages = usageContext?.conceptPages ?? [];
 
-  if (misspellings.length === 0 && !galatiMeshur && !inflections) {
+  if (misspellings.length === 0 && !galatiMeshur && !inflections && conceptPages.length === 0) {
     return null;
   }
 
@@ -126,6 +127,35 @@ export default async function WordEnrichment({
             </Link>
           </div>
         </section>
+      ) : null}
+
+      {conceptPages.length > 0 ? (
+        <aside
+          aria-labelledby="word-concepts-title"
+          className="rounded-md border border-border bg-background/40 p-5 sm:p-6"
+        >
+          <div className="flex items-center gap-2 text-primary">
+            <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <h2 id="word-concepts-title" className="text-sm font-semibold uppercase tracking-wide">
+              {t("ConceptGuidesTitle")}
+            </h2>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t("ConceptGuidesBody")}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {conceptPages.map((concept) => (
+              <Link
+                key={concept.slug}
+                href={{ pathname: "/concepts/[slug]", params: { slug: concept.slug } }}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border/80 bg-background/60 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                <span>{locale === "en" && concept.titleEn ? concept.titleEn : concept.titleTr}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </aside>
       ) : null}
     </div>
   );

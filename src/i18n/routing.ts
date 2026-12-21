@@ -272,6 +272,18 @@ export const routing = defineRouting({
       "en": "/dashboard/misspellings",
       "tr": "/panel/yazim-yanlislari",
     },
+    "/concepts": {
+      "en": "/concepts",
+      "tr": "/konular",
+    },
+    "/concepts/[slug]": {
+      "en": "/concepts/[slug]",
+      "tr": "/konular/[slug]",
+    },
+    "/dashboard/concepts": {
+      "en": "/dashboard/concepts",
+      "tr": "/panel/konular",
+    },
 
   }
 

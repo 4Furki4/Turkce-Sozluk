@@ -7,6 +7,10 @@ jest.mock("@/src/lib/seo-word-index", () => ({
   getPublishedAnnouncementSitemapEntries: jest.fn(async () => [{ slug: "yeni-surum" }]),
 }));
 
+jest.mock("@/src/server/concept-pages", () => ({
+  getPublishedConceptPageSitemapEntries: jest.fn(async () => [{ slug: "bitki-ve-botanik" }]),
+}));
+
 import { GET } from "@/src/app/sitemap-static.xml/route";
 
 describe("sitemap-static.xml route", () => {
@@ -19,6 +23,8 @@ describe("sitemap-static.xml route", () => {
     expect(xml).toContain("<loc>https://turkce-sozluk.com/tr/kelime-listesi</loc>");
     expect(xml).toContain("<loc>https://turkce-sozluk.com/tr/oyunlar</loc>");
     expect(xml).toContain("<loc>https://turkce-sozluk.com/tr/kelime-insa</loc>");
+    expect(xml).toContain("<loc>https://turkce-sozluk.com/tr/konular</loc>");
+    expect(xml).toContain("<loc>https://turkce-sozluk.com/tr/konular/bitki-ve-botanik</loc>");
     expect(xml).toContain("<loc>https://turkce-sozluk.com/tr/galati-meshur/12</loc>");
     expect(xml).toContain("<loc>https://turkce-sozluk.com/tr/duyurular/yeni-surum</loc>");
     expect(xml).not.toContain("<loc>https://turkce-sozluk.com/tr/arama</loc>");

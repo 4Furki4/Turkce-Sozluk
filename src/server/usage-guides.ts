@@ -2,6 +2,10 @@ import { db } from "@/db";
 import { galatiMeshur } from "@/db/schema/galatimeshur";
 import { misspellings } from "@/db/schema/misspellings";
 import { words } from "@/db/schema/words";
+import {
+  getPublishedConceptPagesForWord,
+  type WordConceptBadge,
+} from "@/src/server/concept-pages";
 import { eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
@@ -26,6 +30,7 @@ export type WordUsageGuideContext = {
     explanation: string;
     correctUsage: string | null;
   } | null;
+  conceptPages: WordConceptBadge[];
 };
 
 export const getCachedMisspellings = unstable_cache(
@@ -84,7 +89,7 @@ export const getCachedGalatiMeshurById = unstable_cache(
 
 export const getWordUsageGuideContext = unstable_cache(
   async (wordId: number): Promise<WordUsageGuideContext> => {
-    const [misspellingRows, galatiRows] = await Promise.all([
+    const [misspellingRows, galatiRows, conceptPages] = await Promise.all([
       db
         .select({ wrong: misspellings.incorrectSpelling })
         .from(misspellings)
@@ -101,6 +106,7 @@ export const getWordUsageGuideContext = unstable_cache(
         .where(eq(galatiMeshur.wordId, wordId))
         .orderBy(galatiMeshur.id)
         .limit(1),
+      getPublishedConceptPagesForWord(wordId).catch(() => []),
     ]);
 
     return {
@@ -108,6 +114,7 @@ export const getWordUsageGuideContext = unstable_cache(
         .map((row) => row.wrong.trim())
         .filter(Boolean),
       galatiMeshur: galatiRows[0] ?? null,
+      conceptPages,
     };
   },
   ["public-word-usage-guide-context"],

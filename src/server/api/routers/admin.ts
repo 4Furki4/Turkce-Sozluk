@@ -26,6 +26,7 @@ import { overviewAdminRouter } from "./admin/overview";
 import { searchGapsAdminRouter } from "./admin/search-gaps";
 import { contentQualityAdminRouter } from "./admin/content-quality";
 import { adminHistoryRouter } from "./admin/history";
+import { conceptPagesAdminRouter } from "./admin/concept-pages";
 
 export const adminRouter = createTRPCRouter({
   dynamicParameters: dynamicParametersRouter,
@@ -40,6 +41,7 @@ export const adminRouter = createTRPCRouter({
   searchGaps: searchGapsAdminRouter,
   contentQuality: contentQualityAdminRouter,
   history: adminHistoryRouter,
+  conceptPages: conceptPagesAdminRouter,
   deleteWord: adminProcedure
     .input(
       z.object({

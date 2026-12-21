@@ -54,6 +54,13 @@ import { wordSources, wordSourcesRelations } from "./schema/word_sources";
 import { foreignTermSuggestions, foreignTermSuggestionsRelations } from "./schema/foreign_term_suggestions";
 import { foreignTermSuggestionVotes, foreignTermSuggestionVotesRelations } from "./schema/foreign_term_suggestion_votes";
 import { jwks, oauthAccessTokens, oauthApplications, oauthConsents } from "./schema/oauth";
+import {
+  conceptPageStatusEnum,
+  conceptPages,
+  conceptPagesRelations,
+  conceptPageWords,
+  conceptPageWordsRelations,
+} from "./schema/concept_pages";
 
 export const schema = {
   accounts,
@@ -134,6 +141,11 @@ export const schema = {
   oauthAccessToken: oauthAccessTokens,
   oauthApplication: oauthApplications,
   oauthConsent: oauthConsents,
+  conceptPageStatusEnum,
+  conceptPages,
+  conceptPagesRelations,
+  conceptPageWords,
+  conceptPageWordsRelations,
 };
 
 const globalForDb = globalThis as unknown as {

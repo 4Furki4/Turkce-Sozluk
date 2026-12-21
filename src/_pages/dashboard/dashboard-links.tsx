@@ -14,6 +14,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronDown,
+  Compass,
   FileText,
   ListChecks,
   MessageSquareText,
@@ -41,7 +42,8 @@ type DashboardHref =
   | "/dashboard/feedback"
   | "/dashboard/daily-words"
   | "/dashboard/galatimeshur"
-  | "/dashboard/misspellings";
+  | "/dashboard/misspellings"
+  | "/dashboard/concepts";
 
 type DashboardLink = {
   href: DashboardHref;
@@ -103,6 +105,11 @@ const getLinkGroups: (locale: string, searchGapsLabel: string, qualityLabel: str
         href: "/dashboard/misspellings",
         label: locale === "en" ? "Misspellings" : "Yazım Yanlışları",
         icon: <SpellCheck className={iconClassName} />,
+      },
+      {
+        href: "/dashboard/concepts",
+        label: locale === "en" ? "Concept Pages" : "Konu Sözlükleri",
+        icon: <Compass className={iconClassName} />,
       },
     ],
   },
@@ -170,7 +177,7 @@ export default function DashboardLinks({ showAdminTools = false }: { showAdminTo
   const qualityLabel = useTranslations("Dashboard.contentQuality")("title");
   const historyLabel = useTranslations("Dashboard.adminHistory")("title");
   const groups = getLinkGroups(locale, searchGapsLabel, qualityLabel, historyLabel).map(group => ({ ...group,
-    links: group.links.filter(link => showAdminTools || !["/dashboard/search-gaps", "/dashboard/content-quality", "/dashboard/history"].includes(link.href)),
+    links: group.links.filter(link => showAdminTools || !["/dashboard/search-gaps", "/dashboard/content-quality", "/dashboard/history", "/dashboard/concepts"].includes(link.href)),
   }));
   const currentLink = groups.flatMap((group) => group.links).find((link) => link.href === pathname);
 
