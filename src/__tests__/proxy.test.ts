@@ -183,4 +183,20 @@ describe("proxy SEO normalization", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
   });
+
+  it("bypasses locale canonicalization for the /mcp endpoint", () => {
+    const postResponse = proxy(
+      new NextRequest("https://turkce-sozluk.com/mcp", { method: "POST" }),
+    );
+    expect(postResponse.status).toBe(200);
+    expect(postResponse.headers.get("location")).toBeNull();
+    expect(postResponse.headers.get("x-middleware-next")).toBe("1");
+
+    const getResponse = proxy(
+      new NextRequest("https://turkce-sozluk.com/mcp", { method: "GET" }),
+    );
+    expect(getResponse.status).toBe(200);
+    expect(getResponse.headers.get("location")).toBeNull();
+    expect(getResponse.headers.get("x-middleware-next")).toBe("1");
+  });
 });

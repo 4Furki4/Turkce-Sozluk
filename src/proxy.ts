@@ -109,6 +109,9 @@ export default function proxy(request: NextRequest) {
   }
 
   const normalizedPathname = normalizePathname(pathname);
+  if (normalizedPathname === "/mcp" || normalizedPathname.startsWith("/mcp/")) {
+    return NextResponse.next();
+  }
   // A Play rewrite can enter the proxy again. Its internal shell path must
   // reach the route instead of receiving another locale prefix from next-intl.
   const originalPlayPath = request.headers.get("x-play-path");
@@ -166,7 +169,7 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next|_vercel|.*\\..*).*)",
+    "/((?!api|mcp/|_next|_vercel|.*\\..*|mcp$).*)",
     "/([\\w-]+)?/search/(.+)",
     "/([\\w-]+)?/arama/(.+)",
   ],

@@ -19,10 +19,26 @@ describe("/.well-known/mcp/server-card.json route", () => {
       endpoint: expect.stringContaining("/mcp"),
     });
     expect(body.capabilities).toEqual({
-      tools: false,
-      resources: false,
+      tools: true,
+      resources: true,
       prompts: false,
     });
+    expect(body.protocolVersions).toEqual(
+      expect.arrayContaining(["2025-06-18", "2025-03-26", "2024-11-05"]),
+    );
+    expect(body.tools).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "lookup_word" }),
+        expect.objectContaining({ name: "inflect_word" }),
+        expect.objectContaining({ name: "get_concept_page" }),
+      ]),
+    );
+    expect(body.resources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ uri: "turkce-sozluk://word-of-the-day" }),
+        expect.objectContaining({ uri: "turkce-sozluk://concepts" }),
+      ]),
+    );
     expect(body.remotes).toEqual([
       {
         type: "streamable-http",

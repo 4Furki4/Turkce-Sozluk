@@ -13,6 +13,16 @@ function createApiCatalog() {
         anchor: `${baseUrl}/.well-known/api-catalog`,
         item: [
           {
+            href: `${baseUrl}/mcp`,
+            type: "application/json",
+            title: "Read-only Model Context Protocol (MCP) Streamable HTTP endpoint",
+          },
+          {
+            href: `${baseUrl}/.well-known/mcp/server-card.json`,
+            type: "application/json",
+            title: "MCP server discovery card",
+          },
+          {
             href: `${baseUrl}/api/trpc`,
             type: "application/json",
             title: "tRPC API endpoint",

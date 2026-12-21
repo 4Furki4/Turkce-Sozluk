@@ -12,6 +12,8 @@ describe("/.well-known/api-catalog route", () => {
     expect(body.linkset[0].anchor).toContain("/.well-known/api-catalog");
     expect(body.linkset[0].item).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({ href: expect.stringContaining("/mcp") }),
+        expect.objectContaining({ href: expect.stringContaining("/.well-known/mcp/server-card.json") }),
         expect.objectContaining({ href: expect.stringContaining("/api/trpc") }),
         expect.objectContaining({ href: expect.stringContaining("/api/health") }),
       ]),
