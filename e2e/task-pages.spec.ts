@@ -153,11 +153,14 @@ for (const locale of ["en", "tr"] as const) {
       await route.continue();
     });
     const lists = [
-      { path: locale === "en" ? "dashboard/word-list" : "panel/kelimeler", label: messages.SearchWord },
-      { path: locale === "en" ? "dashboard/dynamic-parameters/authors" : "panel/dinamik-parametreler/yazarlar", label: messages.TaskPage.search },
+      { path: locale === "en" ? "dashboard/word-list" : "panel/kelimeler", label: messages.SearchWord, query: "word.getWords" },
+      { path: locale === "en" ? "dashboard/dynamic-parameters/authors" : "panel/dinamik-parametreler/yazarlar", label: messages.TaskPage.search, query: "admin.dynamicParameters.getAuthors" },
     ];
     for (const list of lists) {
+      // The server renders the input before the client attaches its change handler.
+      const loaded = page.waitForResponse(response => response.url().includes(list.query) && response.ok());
       await page.goto(`/${locale}/${list.path}`);
+      await loaded;
       const search = page.locator("main").getByPlaceholder(list.label, { exact: true });
       await search.pressSequentially("kitap", { delay: 20 });
       await expect(search).toHaveValue("kitap");

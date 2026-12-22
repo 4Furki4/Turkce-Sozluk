@@ -39,6 +39,12 @@ test("only the exact archived development history is accepted without changing p
   const { DEVELOPMENT_HISTORY } = await import("./pi-release.mjs");
   const legacy = { created_at: String(DEVELOPMENT_HISTORY[0].when), hash: DEVELOPMENT_HISTORY[0].hash };
   expect(legacy.hash).toBe("38cfd247d6a5154335c23a09ae9dcb4dda033493c7df2d321b65563fa3a5e7b3");
+  const catalog = { created_at: "1794894968620", hash: legacy.hash };
+  expect(verifyLedger([first, catalog], entries, hash, DEVELOPMENT_HISTORY)).toEqual([entries[1]]);
+  expect(() => verifyLedger([first, legacy, catalog], entries, hash, DEVELOPMENT_HISTORY)).toThrow("Duplicate");
+  expect(() => verifyLedger([first, catalog], entries, hash)).toThrow();
+  expect(() => verifyLedger([first, { ...catalog, hash: "modified" }], entries, hash, DEVELOPMENT_HISTORY)).toThrow();
+  expect(() => verifyLedger([first, catalog, catalog], entries, hash, DEVELOPMENT_HISTORY)).toThrow("Duplicate");
   expect(verifyLedger([first, legacy], entries, hash, DEVELOPMENT_HISTORY)).toEqual([entries[1]]);
   expect(() => verifyLedger([first, legacy], entries, hash)).toThrow();
   expect(() => verifyLedger([first, { ...legacy, hash: "modified" }], entries, hash, DEVELOPMENT_HISTORY)).toThrow();

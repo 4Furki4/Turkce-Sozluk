@@ -11,14 +11,19 @@ export class ReleaseError extends Error {}
 // backup producer does not get SIGPIPE under pipefail; retain restore failure.
 export const ARCHIVE_VERIFY_COMMAND = 'pg_restore --list >/dev/null; result=$?; cat >/dev/null; exit "$result"';
 
-// This branch-only migration was applied to development before release history
-// diverged. Preserve its schema/data and account for its exact original SQL;
-// it must never become a migration to execute on production.
+// Development history can contain either timestamp for the same etymology SQL.
+// Neither entry belongs to the production migration history.
+const etymologyHash = createHash("sha256").update(readFileSync(new URL("./history/0047_warm_squirrel_girl.sql", import.meta.url))).digest("hex");
 export const DEVELOPMENT_HISTORY = [{
   when: 1790641088949,
   tag: "0047_warm_squirrel_girl",
   source: "2ca2f7b371d976bbf2f8490bb08a7f474b5c522e",
-  hash: createHash("sha256").update(readFileSync(new URL("./history/0047_warm_squirrel_girl.sql", import.meta.url))).digest("hex"),
+  hash: etymologyHash,
+}, {
+  when: 1794894968620,
+  tag: "0056_hasan_eren_etymology",
+  source: "d9bfea914c8281a7f87fa9de0eb8611d34a22835",
+  hash: etymologyHash,
 }];
 
 export function verifyLedger(rows, entries, hash, history = []) {
@@ -26,8 +31,8 @@ export function verifyLedger(rows, entries, hash, history = []) {
   rows = rows.filter(row => {
     const legacy = history.find(entry => entry.when === Number(row.created_at) && entry.hash === row.hash);
     if (!legacy) return true;
-    if (seen.has(legacy.when) || entries.some(entry => entry.when === legacy.when)) throw new ReleaseError("Duplicate or overlapping historical migration");
-    seen.add(legacy.when);
+    if (seen.has(legacy.hash) || entries.some(entry => entry.when === legacy.when)) throw new ReleaseError("Duplicate or overlapping historical migration");
+    seen.add(legacy.hash);
     return false;
   });
   if (!rows.length) throw new ReleaseError("Empty migration ledger: baseline must be reviewed manually");

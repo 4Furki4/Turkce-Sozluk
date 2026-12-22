@@ -312,13 +312,15 @@ a successful connectivity dispatch cannot satisfy the regular CI gate. After the
 
 ### Preserved development migration history
 
-Development has an additive etymology migration, `0047_warm_squirrel_girl`, from
+Development uses one of two timestamps for the same additive etymology SQL. The current record,
+`0056_hasan_eren_etymology` from `d9bfea914c8281a7f87fa9de0eb8611d34a22835`,
+has timestamp `1794894968620`. The earlier version is `0047_warm_squirrel_girl` from
 commit `2ca2f7b371d976bbf2f8490bb08a7f474b5c522e`, timestamp `1790641088949`.
 Its original SQL is archived verbatim under `scripts/deploy/history/` for audit;
 that directory is never passed to Drizzle's migrator. Its SHA-256 is
 `38cfd247d6a5154335c23a09ae9dcb4dda033493c7df2d321b65563fa3a5e7b3`.
-The CI ledger check accounts for this exact record only in development, then
+The CI ledger check accepts either exact record once only in development, then
 validates the full release history normally. Changed, duplicate and unknown
-records still fail. Production does not permit this record. This preserves
+records still fail. Production does not permit either record. This preserves
 existing development etymology tables and data without editing either database's
 ledger or replaying the historical SQL on production.
