@@ -142,6 +142,8 @@ for (const locale of ["tr", "en"] as const) {
       await expect(filter.getByRole("button", { name: copy.range.period, exact: true })).toContainText(copy.range.last7Days);
 
       await page.goto(customUrl);
+      // Wait for the client-side query after this fresh navigation before editing the form.
+      await expect(page.getByRole("img", { name: copy.queryLatency.chartLabel, exact: true })).toBeVisible();
       await filter.getByLabel(copy.range.start, { exact: true }).fill("2001-02-04");
       await apply();
       await expect(filter.getByRole("alert")).toContainText(copy.range.errors.reversedRange);
